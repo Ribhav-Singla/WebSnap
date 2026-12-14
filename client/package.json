@@ -1,11 +1,15 @@
 {
   "name": "rivkit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "main": "dist/index.js",
   "module": "dist/index.js",
-  "exports": { ".": "./dist/index.js" },
-  "files": ["dist"],
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "esbuild src/index.js --bundle --format=esm --jsx=automatic --external:react --outfile=dist/index.js"
   },

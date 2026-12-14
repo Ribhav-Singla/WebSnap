@@ -37,20 +37,86 @@ npm install rivkit
 ```jsx
 import { AgentBar } from "rivkit";
 
-<AgentBar serverUrl="https://agent.example.com" apiKey="pk_..." />
+<AgentBar serverUrl="https://web-snap-omega.vercel.app" apiKey="pk_..." />
 ```
 
-Add the app's origin to `ALLOWED_ORIGINS` and its key to `CLIENT_KEYS` in `server/.env`.
+### Hosted server
+
+A server is deployed at **https://web-snap-omega.vercel.app**. Pass it as `serverUrl` without `/act` (the client adds it).
+
+- Dashboard: https://web-snap-omega.vercel.app/dashboard: set the OpenRouter key, model, client keys and allowed origins.
+- `apiKey` must be one of the server's `CLIENT_KEYS`, and your app's origin (e.g. `http://localhost:5173`) must be in `ALLOWED_ORIGINS`.
+
+To run your own server instead, add the app's origin to `ALLOWED_ORIGINS` and its key to `CLIENT_KEYS` in `server/.env`, and use its URL (e.g. `http://localhost:8765`).
 
 `AgentBar` props: `serverUrl`, `apiKey`, `maxSteps` (default 25), `placeholder`, `className`, `style`.
 
-To build your own UI, use the hook instead:
+### Variants
+
+Every variant takes `serverUrl`, `apiKey`, `maxSteps`, `className` and `style`. Pick the one that fits your app:
+
+| Component | What it looks like |
+| --- | --- |
+| `AgentBar` | Input with Run/Stop and a step-by-step log under it. |
+| `MicAgent` | Mic button fixed at the bottom right. Click and speak: the button pulses and your words float above it. When you stop talking the goal is sent. The text disappears 3 s after the run ends. Click again during a run to stop. Extra prop: `lang` (default `en-US`). Needs the Web Speech API (Chrome, Edge, Safari). |
+| `SearchAgent` | Rectangular search bar. Type a goal and press Enter. The text stays while the agent works and disappears 3 s after the run ends. Esc or × stops a run. Extra prop: `placeholder`. |
+
+```jsx
+import { MicAgent, SearchAgent } from "rivkit";
+
+<MicAgent serverUrl="https://web-snap-omega.vercel.app" apiKey="pk_..." />
+<SearchAgent serverUrl="https://web-snap-omega.vercel.app" apiKey="pk_..." />
+```
+
+**Adding a variant:** create `client/src/variants/YourVariant.jsx`, build it on `useAgent` (and `useClearAfterRun` if the text should clear after a run), put `data-agent-ignore` on its root so the agent does not read it, and export it from `client/src/index.js`.
+
+### Exports
+
+| Export | What it is | Use it when |
+| --- | --- | --- |
+| `AgentBar`, `MicAgent`, `SearchAgent` | Ready-made UI components. | You want a drop-in agent UI. |
+| `useAgent` | React hook with all the run state and no UI. | You want your own design in React. |
+| `runAgent` | The raw loop (read page → ask server → perform action → repeat). Plain JS, no React. | You use Vue, Svelte or vanilla JS, or want to drive the agent from code. |
+
+```text
+runAgent   ← engine, no React
+useAgent   ← React state around runAgent, no UI
+AgentBar / MicAgent / SearchAgent   ← UI built on useAgent
+```
+
+**`useAgent`**, to build your own UI:
 
 ```jsx
 import { useAgent } from "rivkit";
 
-const { status, steps, error, running, run, stop } = useAgent({ serverUrl, apiKey });
-// run("goal text"), stop(). Put data-agent-ignore on your UI's root so the agent does not see it.
+const { status, steps, error, running, run, stop } = useAgent({ serverUrl, apiKey, maxSteps });
+
+<button onClick={() => run("Sign up as Asha, asha@example.com")}>Do it</button>
+{running && <button onClick={stop}>Stop</button>}
+```
+
+- `run(goal)` starts a run; `stop()` cancels it.
+- `status`: `idle`, `running`, `done`, `blocked`, `stopped`, `error` or `stopped after N steps`.
+- `steps`: the actions taken so far (`n`, `operation`, `target`, `text`, `reason`, `result`).
+- `error`: the message when `status` is `error`.
+- `running`: `true` while a run is in progress.
+
+Put `data-agent-ignore` on your UI's root so the agent does not read it.
+
+**`runAgent`**, without React:
+
+```js
+import { runAgent } from "rivkit";
+
+const controller = new AbortController();
+const result = await runAgent({
+  goal: "Fill the form with name Asha and submit",
+  serverUrl, apiKey,
+  maxSteps: 25,                       // optional
+  signal: controller.signal,          // optional, controller.abort() stops it
+  onStep: (step) => console.log(step) // optional, called after every step
+});
+// result: "done", "blocked", "stopped" or "stopped after N steps". Throws on server or network errors.
 ```
 
 ## Server config (`server/.env`)
@@ -67,7 +133,7 @@ const { status, steps, error, running, run, stop } = useAgent({ serverUrl, apiKe
 
 ```text
 client/src/
-├─ index.js              exports AgentBar, useAgent, runAgent
+├─ index.js              exports AgentBar, MicAgent, SearchAgent, useAgent, runAgent
 ├─ useAgent.js           run state (status, steps, error, run, stop), no UI
 ├─ styles.js             colours and style objects shared by all components
 ├─ components/
@@ -75,6 +141,10 @@ client/src/
 │  ├─ GoalInput.jsx      text box + Run / Stop
 │  ├─ StatusBadge.jsx    status pill
 │  └─ StepList.jsx       numbered steps
+├─ variants/             one file per UI variant
+│  ├─ MicAgent.jsx       bottom-right mic, speech → goal
+│  ├─ SearchAgent.jsx    rectangular search bar
+│  └─ useClearAfterRun.js  clears the text 3 s after a run ends
 └─ core/                 no React
    ├─ runAgent.js        loop: read page → ask server → perform → repeat
    ├─ snapshot.js        reads the page (skips [data-agent-ignore])
@@ -83,8 +153,7 @@ client/src/
 
 Where to extend:
 
-- **New variant** (floating button, sidebar): a new component in `components/` built on `useAgent`, reusing `GoalInput`, `StepList`, `StatusBadge`.
-- **Mic input**: a `MicButton` inside `GoalInput` that turns speech into text and calls the same `onRun(goal)`.
+- **New variant** (floating button, sidebar): a new file in `variants/` built on `useAgent`, exported from `index.js`. Reuse `StepList` / `StatusBadge` if useful.
 - **Theming**: change `colors` in `styles.js`.
 
 ## Limits

@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { AgentBar } from "rivkit";
+import { AgentBar, MicAgent, SearchAgent } from "rivkit";
 
 // A small form for the agent to fill. Try: "Sign up as Asha, asha@example.com, plan Pro, accept terms and submit"
 function App() {
   const [sent, setSent] = useState(null);
   return (
     <div style={{ maxWidth: 520, margin: "40px auto", fontFamily: "system-ui" }}>
-      <AgentBar serverUrl="http://localhost:8765" apiKey="pk_dev_change_me" />
+      <MicAgent serverUrl="https://web-snap-agent.vercel.app" apiKey="pk_dev_change_me" />
       <hr />
       {sent ? (
         <h2>Thanks {sent.name}! Signed up for {sent.plan}.</h2>
