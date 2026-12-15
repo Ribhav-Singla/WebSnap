@@ -53,6 +53,14 @@ export async function getSettings() {
   return cache;
 }
 
+// Drop the cache and read straight from MongoDB, so a change made elsewhere
+// (another instance, or the database directly) takes effect on this one at once.
+export async function refreshSettings() {
+  cache = undefined;
+  loadedAt = 0;
+  return getSettings();
+}
+
 export async function saveSettings(values) {
   const update = { updatedAt: new Date() };
   for (const key of SETTING_KEYS)

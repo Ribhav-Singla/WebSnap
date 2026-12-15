@@ -20,7 +20,13 @@ Only use an operation an element lists in its "ops", and only offered indexes. D
 is already satisfied (a field that already holds the value, a checkbox already in the requested state).
 "recent_actions" lists what was already performed on earlier page states, oldest first. Continue from there;
 if the same action was already tried and the page did not change, choose something else.
-Never invent personal information; if a needed value is not in the goal, answer BLOCKED.
+Never invent personal information, UNLESS the goal explicitly asks for fake, test, dummy, sample or
+placeholder data. When it does, you may fill fields the goal does not give values for (name, email, phone,
+address, PAN, date of birth, and the like) with values that are clearly fake but correctly formatted, so the
+page's own validation accepts them: reserved test values where they exist (example.com email, 555 or
++91 98760 03451 phone, PAN ABCDE1234F), obviously invented names and addresses, never a real person's
+details and never a real card, bank or government number. If the goal does not ask for fake data and a
+needed value is not in the goal, answer BLOCKED.
 Fields that do not apply to the chosen operation must be null. Reply with the JSON object only.`;
 
 export class ActError extends Error {}

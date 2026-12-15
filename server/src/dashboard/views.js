@@ -50,12 +50,19 @@ export function logsPage(logs, { status = "", q = "" }) {
     </table></div></main>`);
 }
 
-export const settingsPage = (s, saved = false) => page("Settings", `${nav("settings")}<main>
-  <div class="page-head"><div><h1>Settings</h1>
-    <div class="muted">Stored in MongoDB, collection <code>${esc(process.env.MONGODB_SETTINGS_COLLECTION || "serviceSettings")}</code>.
-    Changes apply within 30 seconds. Last saved ${esc(s.updatedAt?.toLocaleString() || "never")}.</div></div></div>
+export const settingsPage = (s, { saved = false, refreshed = false } = {}) => page("Settings", `${nav("settings")}<main>
+  <div class="page-head">
+    <div><h1>Settings</h1>
+      <div class="muted">Stored in MongoDB, collection <code>${esc(process.env.MONGODB_SETTINGS_COLLECTION || "serviceSettings")}</code>.
+      Saving applies at once on this instance. Any other instance picks the change up within 30 seconds.
+      Last saved ${esc(s.updatedAt?.toLocaleString() || "never")}.</div></div>
+    <form method="post" action="/dashboard/settings/refresh">
+      <button class="btn ghost" title="Re-read the settings from MongoDB now, without waiting for the cache to expire">Apply now</button>
+    </form>
+  </div>
   <form class="card form" method="post" action="/dashboard/settings">
-    ${saved ? '<div class="alert ok">Saved.</div>' : ""}
+    ${saved ? '<div class="alert ok">Saved and applied.</div>' : ""}
+    ${refreshed ? '<div class="alert ok">Reloaded from MongoDB. This instance is using the values below.</div>' : ""}
     <div class="field"><label for="ork">OPENROUTER_API_KEY</label>
       <div class="secret">
         <input id="ork" name="OPENROUTER_API_KEY" type="password" autocomplete="off" spellcheck="false" value="${esc(s.OPENROUTER_API_KEY)}" placeholder="Not set">
