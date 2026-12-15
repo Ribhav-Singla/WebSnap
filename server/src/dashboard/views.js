@@ -7,10 +7,28 @@ const page = (title, body) => `<!DOCTYPE html>
 <link rel="stylesheet" href="/dashboard/dashboard.css">
 </head><body>${body}</body></html>`;
 
+// How long this server process has been running, longest two units only: "3d 4h", "12m 05s".
+const duration = (seconds) => {
+  const d = Math.floor(seconds / 86400), h = Math.floor(seconds / 3600) % 24;
+  const m = Math.floor(seconds / 60) % 60, sec = Math.floor(seconds) % 60;
+  if (d) return `${d}d ${h}h`;
+  if (h) return `${h}h ${String(m).padStart(2, "0")}m`;
+  if (m) return `${m}m ${String(sec).padStart(2, "0")}s`;
+  return `${sec}s`;
+};
+
+const uptime = () => {
+  const seconds = process.uptime();
+  const since = new Date(Date.now() - seconds * 1000);
+  return `<span class="uptime" title="This server process started ${esc(since.toLocaleString())}">
+    <span class="dot"></span>Up ${esc(duration(seconds))}</span>`;
+};
+
 const nav = (active) => `<header class="topbar">
   <span class="brand">Agent server</span>
   <a class="tab${active === "logs" ? " active" : ""}" href="/dashboard">Logs</a>
   <a class="tab${active === "settings" ? " active" : ""}" href="/dashboard/settings">Settings</a>
+  ${uptime()}
   <form method="post" action="/dashboard/logout"><button class="btn ghost">Log out</button></form>
 </header>`;
 
