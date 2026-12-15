@@ -9,7 +9,8 @@
   "scripts": {
     "start": "node --env-file=.env src/index.js",
     "seed": "node --env-file=.env src/core/seed.js",
-    "dev":"node --watch --env-file=.env src/index.js"
+    "dev": "node --watch --env-file=.env src/index.js",
+    "systemone": "node scripts/systemone.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
