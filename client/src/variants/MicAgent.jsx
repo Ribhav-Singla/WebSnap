@@ -12,8 +12,8 @@ const KEYFRAMES = `@keyframes rivkit-pulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,
 
 const Recognition = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
 
-export function MicAgent({ serverUrl, apiKey, maxSteps, lang = "en-US", className, style }) {
-  const { status, error, running, run, stop } = useAgent({ serverUrl, apiKey, maxSteps });
+export function MicAgent({ serverUrl, apiKey, maxSteps, fetch, lang = "en-US", className, style }) {
+  const { status, error, running, run, stop } = useAgent({ serverUrl, apiKey, maxSteps, fetch });
   const [listening, setListening] = useState(false);
   const [text, setText] = useState("");
   const recognition = useRef(null);

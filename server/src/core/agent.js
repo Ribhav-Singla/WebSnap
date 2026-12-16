@@ -17,11 +17,17 @@ const LEADING_FILLER = /^(?:as|the|a|an|to|for|with|is|me|my|named|called|of|in|
 // Thresholds on System One's 0..1 scores.
 const FILL_MIN = 0.6; // "the goal gives this value for this field" / "asks to tick this box"
 const DONE_MIN = 0.6; // "the goal is already carried out"
-const NAV_MIN = 0.5; // a click: geometric mean of "best next action" and "is about the request"
+const NAV_MIN = 0.5; // a click: "is this the single best next action"
 const NAV_WEAK = 0.3; // used when nothing else fits, before giving up
 
-// Caps that keep one step to a few System One requests.
-const MAX_FIELDS = 12, MAX_VALUES = 10, MAX_OPTIONS = 25, MAX_CLICKS = 80, MAX_SECTIONS = 30, MAX_TEXT = 1200;
+// Caps. System One takes ~20-25 ms per question and parallel requests barely help, so the number of
+// questions is the step time: these keep a step to ~100 questions (~2-3 s) even on a large page.
+const MAX_FIELDS = 6, MAX_VALUES = 6, MAX_OPTIONS = 25, MAX_NAVS = 40, MAX_TEXT = 400;
+const SEARCH_INTENT = /\b(search|find|look\s*(up|for)|query)\b/i;
+const STOP = new Set(["the", "and", "for", "with", "this", "that", "from", "into", "page", "please", "open", "show", "go", "take", "me", "my", "section", "click", "find", "want", "can", "you"]);
+// Loose word stems ("pricing" and "price" both give "pric"), to rank candidates by words shared with the goal.
+const stems = (text) => new Set(String(text || "").toLowerCase().match(/[\p{L}\p{N}]{3,}/gu)?.filter((w) => !STOP.has(w)).map((w) => w.slice(0, 4)) || []);
+const overlap = (a, b) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n; };
 
 export class ActError extends Error {}
 
@@ -88,13 +94,19 @@ function candidates(state, goal, history) {
   const keys = history.map((h) => h?.key || "");
   const touched = (prefix) => keys.some((k) => k.startsWith(prefix));
 
-  const fields = ordered.filter((e) => !e.readonly && (TEXT_ROLES.has(e.role) || (e.role === "combobox" && e.tag !== "select"))).slice(0, MAX_FIELDS);
+  const goalStems = stems(goal);
+  const searchWanted = SEARCH_INTENT.test(goal);
+  const fields = ordered.filter((e) => !e.readonly && (TEXT_ROLES.has(e.role) || (e.role === "combobox" && e.tag !== "select")))
+    .map((e, i) => ({ e, rank: overlap(stems(`${e.label} ${e.placeholder || ""}`), goalStems) * 100 - i }))
+    .sort((a, b) => b.rank - a.rank).slice(0, MAX_FIELDS).map((x) => x.e);
   const placed = new Set(fields.map((e) => String(e.value ?? "")).filter(Boolean));
   const values = goalValues(goal).filter((v) => !placed.has(v)); // already in some field
   const mailFields = fields.filter((e) => EMAIL_FIELD.test(`${e.label} ${e.placeholder || ""}`)).length;
   for (const e of fields) {
     const mailField = EMAIL_FIELD.test(`${e.label} ${e.placeholder || ""}`);
     const searchField = e.role === "searchbox" || SEARCH_FIELD.test(`${e.label} ${e.placeholder || ""}`);
+    // A search box is only typed into when the goal asks to search: "open the pricing section" is not a query.
+    if (searchField && !searchWanted) continue;
     if (!touched(`TYPE_TEXT|${e.label}|`)) for (const value of values) {
       if (mailField !== (EMAIL.test(value) && mailFields > 0)) continue; // emails go to email fields only
       list.push({
@@ -116,8 +128,11 @@ function candidates(state, goal, history) {
 
   for (const e of ordered.filter((e) => e.tag === "select" && e.options?.length)) {
     if (touched(`SELECT|${e.label}|`)) continue; // set once per run
+    // A long list (countries, years...) is only asked about for options sharing a word with the goal.
+    const long = e.options.length > 8;
     e.options.forEach((o, i) => {
       if (o.disabled || o.selected || i >= MAX_OPTIONS) return;
+      if (long && !overlap(stems(o.label), goalStems)) return;
       list.push({
         kind: "fill", element: e, operation: "SELECT", option: { number: i + 1, label: o.label, value: o.value },
         key: `SELECT|${e.label}|${o.value}`,
@@ -137,21 +152,31 @@ function candidates(state, goal, history) {
     });
   }
 
-  const clickables = ordered.filter((e) => !TOGGLE_ROLES.has(e.role) && !fields.includes(e) && e.tag !== "select" && (e.label || e.href)).slice(0, MAX_CLICKS);
+  const isField = (e) => TEXT_ROLES.has(e.role) || (e.role === "combobox" && e.tag !== "select");
+  const clickables = ordered.filter((e) => !TOGGLE_ROLES.has(e.role) && !isField(e) && e.tag !== "select" && (e.label || e.href));
   for (const e of clickables) list.push({
     kind: "nav", element: e, operation: "CLICK", key: `CLICK|${e.role}|${e.label}|${e.href || ""}`,
     label: `Click ${describe(e)}`,
   });
 
   // Sections: scroll a heading into view. Needs a client that sends heading indexes.
-  for (const h of (state.headings || []).filter((h) => Number.isInteger(h.index) && h.text).slice(0, MAX_SECTIONS)) list.push({
+  for (const h of (state.headings || []).filter((h) => Number.isInteger(h.index) && h.text)) list.push({
     kind: "nav", section: h, operation: "SCROLL_TO", key: `SCROLL_TO|${h.text}`,
     label: `Scroll to the section "${clip(h.text, 80)}"`,
   });
 
   const tried = new Set(keys);
   for (const c of list) c.tried = tried.has(c.key);
-  return list;
+
+  // Shortlist the clicks: actions already taken (the DONE check needs them), then those sharing words
+  // with the goal, then sections, then what is on screen, then the rest in page order.
+  const navs = list.filter((c) => c.kind === "nav");
+  navs.forEach((c, i) => {
+    const words = overlap(stems(c.label), goalStems);
+    c.rank = (c.tried ? 1e6 : 0) + words * 1e4 + (c.section ? 1e3 : 0) + (c.element?.in_viewport ? 500 : 0) - i;
+  });
+  const keep = new Set(navs.sort((a, b) => b.rank - a.rank).slice(0, MAX_NAVS));
+  return list.filter((c) => c.kind !== "nav" || keep.has(c));
 }
 
 // The action the client performs, in the shape it has always received.
@@ -204,26 +229,26 @@ export async function nextAction({ state, goal, history = [], settings }) {
   const pageQuestions = { done: "Do the steps already done fully carry out the user's request, so nothing is left to do?" };
   navs.forEach((c, i) => {
     pageQuestions[`b${i}`] = `Is action ${c.id} (${c.label}) the single best next action for the user's request, better than every other listed action?`;
-    pageQuestions[`r${i}`] = `Is "${c.label}" directly about what the user's request asks for?`;
   });
   const [fillResult, pageResult] = await Promise.all([
     fills.length ? scoreQuestions({ state: `User request: ${goal.trim()}`, questions: fillQuestions, settings }) : { scores: {} },
     scoreQuestions({ state: describeState({ state, goal, history, navs }), questions: pageQuestions, settings }),
   ]);
   const model = pageResult.model;
+  const asked = Object.keys(fillQuestions).length + Object.keys(pageQuestions).length;
   const scores = { ...fillResult.scores, ...pageResult.scores };
   fills.forEach((c, i) => {
     const parts = (c.questions || [c.question]).map((_, j) => scores[`f${i}_${j}`]);
     c.score = parts.reduce((a, b) => a * b, 1) ** (1 / parts.length); // geometric mean
   });
-  navs.forEach((c, i) => { c.score = Math.sqrt(scores[`b${i}`] * scores[`r${i}`]); });
+  navs.forEach((c, i) => { c.score = scores[`b${i}`]; });
 
   const top = (list) => list.reduce((a, c) => (!a || c.score > a.score ? c : a), null);
   // Fields the goal names are set top to bottom, the way a person fills a form.
   const fill = assignFills(fills.filter((c) => c.score >= FILL_MIN)).sort((a, b) => a.element.index - b.element.index)[0];
   const bestNav = top(navs), nav = top(navs.filter((c) => !c.tried)), done = scores.done;
   const f = (n) => (n ?? 0).toFixed(2);
-  const finish = (action, score = null) => ({ ...action, score, model, latency_ms: Math.round(performance.now() - started) });
+  const finish = (action, score = null) => ({ ...action, score, model, questions: asked, latency_ms: Math.round(performance.now() - started) });
 
   // 1. The goal names a value for a field (or a box to tick) that is not set yet: set it first.
   if (fill) return finish(toAction(fill, `The request names this (${f(fill.score)}).`), fill.score);

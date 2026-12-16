@@ -54,8 +54,8 @@ const RESULT = {
   error: { icon: "×", color: "#f87171", text: "Something went wrong" },
 };
 
-export function DynamicIsland({ serverUrl, apiKey, maxSteps, lang = "en-US", wakeWord, autoStart = true, top = 12, className, style }) {
-  const { status, steps, error, running, run, stop } = useAgent({ serverUrl, apiKey, maxSteps });
+export function DynamicIsland({ serverUrl, apiKey, maxSteps, fetch, lang = "en-US", wakeWord, autoStart = true, top = 12, className, style }) {
+  const { status, steps, error, running, run, stop } = useAgent({ serverUrl, apiKey, maxSteps, fetch });
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState(""); // words being spoken right now
   const [goal, setGoal] = useState(""); // the command being run, or that just ran

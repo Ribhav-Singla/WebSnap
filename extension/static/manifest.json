@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Rivkit – voice agent for any page",
+  "short_name": "Rivkit",
+  "version": "0.1.0",
+  "description": "Say what you want done on a page (\"open the pricing section\", \"fill the form with…\") and the agent does it.",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": {
+    "default_title": "Rivkit: show or hide the agent on this tab (Alt+Shift+K)",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+K" },
+      "description": "Show or hide the agent on this tab"
+    }
+  },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "options_page": "options.html"
+}

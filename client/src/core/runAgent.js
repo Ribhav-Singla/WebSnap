@@ -7,13 +7,14 @@ import { perform } from "./perform.js";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // onStep(step) is called after every step; resolves to the final status.
-export async function runAgent({ goal, serverUrl, apiKey, maxSteps = 25, signal, onStep }) {
+// fetch: optional replacement for window.fetch (the browser extension sends requests through its background worker).
+export async function runAgent({ goal, serverUrl, apiKey, maxSteps = 25, signal, onStep, fetch: request = globalThis.fetch }) {
   const history = []; // what the server is told has already been done
   for (let n = 1; n <= maxSteps; n++) {
     if (signal?.aborted) return "stopped";
     const { state, nodes, sections } = snapshot();
 
-    const response = await fetch(`${serverUrl.replace(/\/$/, "")}/act`, {
+    const response = await request(`${serverUrl.replace(/\/$/, "")}/act`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
       body: JSON.stringify({ state, goal, history }),

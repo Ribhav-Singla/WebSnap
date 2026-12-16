@@ -6,8 +6,8 @@ import { StepList } from "./StepList.jsx";
 
 // <AgentBar serverUrl="https://agent.example.com" apiKey="pk_..." />
 // data-agent-ignore keeps the bar out of what the agent sees. New variants should keep it on their root.
-export function AgentBar({ serverUrl, apiKey, maxSteps, placeholder = "What should I do on this page?", className, style }) {
-  const { status, steps, error, running, run, stop } = useAgent({ serverUrl, apiKey, maxSteps });
+export function AgentBar({ serverUrl, apiKey, maxSteps, fetch, placeholder = "What should I do on this page?", className, style }) {
+  const { status, steps, error, running, run, stop } = useAgent({ serverUrl, apiKey, maxSteps, fetch });
 
   return (
     <div data-agent-ignore="" className={className} style={{ ...css.root, ...style }}>

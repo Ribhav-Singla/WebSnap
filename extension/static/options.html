@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rivkit settings</title>
+<style>
+  :root { color-scheme: light dark; --border: #d1d5db; --muted: #6b7280; --accent: #111827; }
+  @media (prefers-color-scheme: dark) { :root { --border: #374151; --muted: #9ca3af; --accent: #f9fafb; } }
+  body { font: 14px/1.5 system-ui, -apple-system, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  label { display: block; font-weight: 600; margin: 18px 0 6px; }
+  .hint { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+  input, select { width: 100%; box-sizing: border-box; padding: 8px 10px; font: inherit; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: inherit; }
+  .row { display: flex; gap: 8px; margin-top: 24px; align-items: center; }
+  button { padding: 8px 16px; font: inherit; font-weight: 600; border-radius: 8px; border: 1px solid var(--accent); cursor: pointer; }
+  button.primary { background: var(--accent); color: Canvas; }
+  button.ghost { background: transparent; color: inherit; border-color: var(--border); }
+  #status { color: var(--muted); }
+  .how { margin-top: 32px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; }
+  .how ol { margin: 6px 0 0; padding-left: 20px; }
+  kbd { font: 12px ui-monospace, monospace; padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+  <h1>Rivkit</h1>
+  <p class="lead">Tell any page what to do, by voice or by typing.</p>
+
+  <form id="form">
+    <label for="serverUrl">Agent server<span class="hint">The Rivkit server that decides each step.</span></label>
+    <input id="serverUrl" name="serverUrl" type="url" required placeholder="https://web-snap-agent.vercel.app">
+
+    <label for="apiKey">API key<span class="hint">Only if your server requires one.</span></label>
+    <input id="apiKey" name="apiKey" type="password" autocomplete="off" placeholder="Not needed">
+
+    <label for="mode">Interface</label>
+    <select id="mode" name="mode">
+      <option value="island">Voice island: a pill at the top that listens all the time</option>
+      <option value="bar">Typed bar: an input at the bottom of the page</option>
+    </select>
+
+    <label for="wakeWord">Wake word<span class="hint">Voice island only. If set, only sentences that start with it are run, e.g. "hey page".</span></label>
+    <input id="wakeWord" name="wakeWord" placeholder="None: every sentence is a command">
+
+    <label for="lang">Speech language<span class="hint">Voice island only, e.g. en-US, en-IN, hi-IN.</span></label>
+    <input id="lang" name="lang" placeholder="en-US">
+
+    <label for="maxSteps">Max steps per command</label>
+    <input id="maxSteps" name="maxSteps" type="number" min="1" max="100">
+
+    <div class="row">
+      <button class="primary" type="submit">Save</button>
+      <button class="ghost" type="button" id="test">Test server</button>
+      <span id="status" role="status"></span>
+    </div>
+  </form>
+
+  <div class="how">
+    <strong>How to use</strong>
+    <ol>
+      <li>Open any website.</li>
+      <li>Click the Rivkit button in the toolbar, or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd>. Do it again to hide it.</li>
+      <li>Allow the microphone, then say e.g. "open the pricing section". Say "stop" to cancel.</li>
+    </ol>
+    <p class="hint">The agent only runs on a tab after you turn it on there. It reads that page to decide each step and sends it to the server above. A full page reload turns it off; turn it on again.</p>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

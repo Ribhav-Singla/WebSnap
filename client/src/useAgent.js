@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { runAgent } from "./core/runAgent.js";
 
 // All run state, no UI. Any variant (bar, floating button, voice) can be built on this.
-export function useAgent({ serverUrl, apiKey, maxSteps }) {
+export function useAgent({ serverUrl, apiKey, maxSteps, fetch }) {
   const [status, setStatus] = useState("idle"); // idle | running | done | blocked | stopped | error | "stopped after N steps"
   const [steps, setSteps] = useState([]);
   const [error, setError] = useState("");
@@ -17,7 +17,7 @@ export function useAgent({ serverUrl, apiKey, maxSteps }) {
     setStatus("running");
     try {
       const final = await runAgent({
-        goal, serverUrl, apiKey, maxSteps,
+        goal, serverUrl, apiKey, maxSteps, fetch,
         signal: controller.current.signal,
         onStep: (step) => setSteps((s) => [...s, step]),
       });

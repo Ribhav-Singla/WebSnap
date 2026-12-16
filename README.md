@@ -22,6 +22,7 @@ The same action is never taken twice in a run. Because nothing is generated, the
 | [server/](server/) | Node service. Checks the client key and origin, asks System One, returns one action. |
 | [client/](client/) | The React package: `<AgentBar serverUrl apiKey />`. |
 | [example/](example/) | Vite app with a sign-up form to test against. |
+| [extension/](extension/) | Chrome / Edge extension: the agent on any website, no code needed. |
 
 ## Run
 
@@ -47,14 +48,14 @@ npm install rivkit
 ```jsx
 import { AgentBar } from "rivkit";
 
-<AgentBar serverUrl="https://web-snap-omega.vercel.app" apiKey="pk_..." />
+<AgentBar serverUrl="https://web-snap-agent.vercel.app" apiKey="pk_..." />
 ```
 
 ### Hosted server
 
-A server is deployed at **https://web-snap-omega.vercel.app**. Pass it as `serverUrl` without `/act` (the client adds it).
+A server is deployed at **https://web-snap-agent.vercel.app**. Pass it as `serverUrl` without `/act` (the client adds it).
 
-- Dashboard: https://web-snap-omega.vercel.app/dashboard: set the System One URL, model and client keys.
+- Dashboard: https://web-snap-agent.vercel.app/dashboard: set the System One URL, model and client keys.
 - `apiKey` is optional for now: the server does not check it (`REQUIRE_CLIENT_KEY = false` in `server/src/core/act.js`; set it to `true` to require one of `CLIENT_KEYS` again). Any origin may call the server (CORS allows all).
 
 To run your own server instead, add your key to `CLIENT_KEYS` in `server/.env`, and use its URL (e.g. `http://localhost:8765`).
@@ -75,9 +76,9 @@ Every variant takes `serverUrl`, `apiKey`, `maxSteps`, `className` and `style`. 
 ```jsx
 import { MicAgent, SearchAgent, DynamicIsland } from "rivkit";
 
-<DynamicIsland serverUrl="https://web-snap-omega.vercel.app" apiKey="pk_..." wakeWord="hey site" />
-<MicAgent serverUrl="https://web-snap-omega.vercel.app" apiKey="pk_..." />
-<SearchAgent serverUrl="https://web-snap-omega.vercel.app" apiKey="pk_..." />
+<DynamicIsland serverUrl="https://web-snap-agent.vercel.app" apiKey="pk_..." wakeWord="hey site" />
+<MicAgent serverUrl="https://web-snap-agent.vercel.app" apiKey="pk_..." />
+<SearchAgent serverUrl="https://web-snap-agent.vercel.app" apiKey="pk_..." />
 ```
 
 **Adding a variant:** create `client/src/variants/YourVariant.jsx`, build it on `useAgent` (and `useClearAfterRun` if the text should clear after a run), put `data-agent-ignore` on its root so the agent does not read it, and export it from `client/src/index.js`.
@@ -130,6 +131,25 @@ const result = await runAgent({
 });
 // result: "done", "blocked", "stopped" or "stopped after N steps". Throws on server or network errors.
 ```
+
+## Browser extension
+
+`extension/` puts the agent on any website, for people who do not own the site. It uses the same UI as the React package (built straight from `client/src`).
+
+```bash
+cd extension && npm install && npm run build   # -> extension/build/
+```
+
+Load it: open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked**, pick `extension/build/`. The settings page opens on install.
+
+Use it: on any page click the Rivkit toolbar button or press `Alt+Shift+K` (again to hide). Allow the microphone and speak, or switch to the typed bar in the settings.
+
+- Settings (stored in `chrome.storage.sync`): server URL (default the hosted server), optional API key, interface (`island` voice pill or `bar` typed input), wake word, speech language, max steps. **Test server** checks the server answers.
+- Permissions: `activeTab`, `scripting`, `storage` only. The extension touches a tab only after the user turns it on there, so there is no "read all your data on all websites" warning, and the mic is asked for per site.
+- Requests to the agent server go through the background worker, so a page's CSP cannot block them; it only sends to the configured server.
+- A full page reload turns it off on that tab. Pages like `chrome://` and the Web Store cannot be scripted (the button shows a red `!`).
+- Publish for everyone: `npm run zip` makes `extension/rivkit-extension.zip`; upload it to the Chrome Web Store developer dashboard (one-time $5 fee) and Edge Add-ons (free). Bump `version` in `extension/static/manifest.json` for every upload. The stores ask for a privacy policy, because page content and the request are sent to the server.
+- Firefox is not supported yet: it has no Web Speech recognition, and its MV3 needs `background.scripts` instead of a service worker.
 
 ## Server config (`server/.env`)
 

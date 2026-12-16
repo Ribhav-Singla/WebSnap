@@ -6,8 +6,8 @@ import { useClearAfterRun } from "./useClearAfterRun.js";
 // <SearchAgent serverUrl="..." apiKey="pk_..." />
 // A rectangular search bar. Type a goal and press Enter to send it. The text stays while the agent works
 // and disappears 3 s after the run ends. Press Esc (or the x) during a run to stop it.
-export function SearchAgent({ serverUrl, apiKey, maxSteps, placeholder = "Ask the agent to do something…", className, style }) {
-  const { status, error, running, run, stop } = useAgent({ serverUrl, apiKey, maxSteps });
+export function SearchAgent({ serverUrl, apiKey, maxSteps, fetch, placeholder = "Ask the agent to do something…", className, style }) {
+  const { status, error, running, run, stop } = useAgent({ serverUrl, apiKey, maxSteps, fetch });
   const [text, setText] = useState("");
 
   useClearAfterRun(status, () => setText(""));
