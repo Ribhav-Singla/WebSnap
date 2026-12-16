@@ -8,7 +8,7 @@
   "dependencies": {
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "rivkit": "^0.2.0"
+    "rivkit": "^0.3.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
