@@ -1,4 +1,5 @@
 // The loop: read the page -> ask the server for one action -> perform it -> repeat.
+// The server decides with System One scores only; it never writes text (typed values come from the goal).
 // From extension/background.js. Ends on DONE, BLOCKED, signal.aborted, an error, or maxSteps.
 import { snapshot } from "./snapshot.js";
 import { perform } from "./perform.js";
@@ -10,11 +11,11 @@ export async function runAgent({ goal, serverUrl, apiKey, maxSteps = 25, signal,
   const history = []; // what the server is told has already been done
   for (let n = 1; n <= maxSteps; n++) {
     if (signal?.aborted) return "stopped";
-    const { state, nodes } = snapshot();
+    const { state, nodes, sections } = snapshot();
 
     const response = await fetch(`${serverUrl.replace(/\/$/, "")}/act`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
       body: JSON.stringify({ state, goal, history }),
       signal,
     });
@@ -34,13 +35,14 @@ export async function runAgent({ goal, serverUrl, apiKey, maxSteps = 25, signal,
       await sleep(1500);
       step.result = "ok";
     } else {
-      const result = await perform(action, nodes);
+      const result = await perform(action, nodes, sections);
       step.result = result.ok ? "ok" : result.error;
       await sleep(1000); // let the page react
     }
     onStep?.(step);
     history.push({
-      operation: step.operation, target: step.target, text: step.text,
+      // key: the server's id for this action, so it never picks the same action twice in one run.
+      key: action.key, operation: step.operation, target: step.target, text: step.text,
       result: step.result, page_url_changed: location.href !== state.url,
     });
   }

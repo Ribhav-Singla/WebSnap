@@ -55,7 +55,7 @@ export function logsPage(logs, { status = "", q = "" }) {
     <td class="nowrap">${esc(l.ms)} ms</td></tr>`).join("");
   return page("Logs", `${nav("logs")}<main>
     <div class="page-head">
-      <div><h1>Logs</h1><div class="muted">Newest ${logs.length} requests to /act</div></div>
+      <div><h1>Logs</h1><div class="muted">Newest ${logs.length} requests to /act and /systemone</div></div>
       <form class="filters">
         <input name="q" placeholder="Search goals" value="${esc(q)}">
         <input name="status" placeholder="Status, e.g. 500" value="${esc(status)}">
@@ -81,15 +81,16 @@ export const settingsPage = (s, { saved = false, refreshed = false } = {}) => pa
   <form class="card form" method="post" action="/dashboard/settings">
     ${saved ? '<div class="alert ok">Saved and applied.</div>' : ""}
     ${refreshed ? '<div class="alert ok">Reloaded from MongoDB. This instance is using the values below.</div>' : ""}
-    <div class="field"><label for="ork">OPENROUTER_API_KEY</label>
+    <div class="field"><label for="sourl">SYSTEMONE_URL<span class="hint">the System One API that scores every decision</span></label>
+      <input id="sourl" name="SYSTEMONE_URL" value="${esc(s.SYSTEMONE_URL)}"></div>
+    <div class="field"><label for="somodel">SYSTEMONE_MODEL</label>
+      <input id="somodel" name="SYSTEMONE_MODEL" value="${esc(s.SYSTEMONE_MODEL)}"></div>
+    <div class="field"><label for="sokey">SYSTEMONE_API_KEY<span class="hint">leave empty if the API needs none</span></label>
       <div class="secret">
-        <input id="ork" name="OPENROUTER_API_KEY" type="password" autocomplete="off" spellcheck="false" value="${esc(s.OPENROUTER_API_KEY)}" placeholder="Not set">
-        <button type="button" class="btn ghost" onclick="const i=document.getElementById('ork');const show=i.type==='password';i.type=show?'text':'password';this.textContent=show?'Hide':'Show'">Show</button>
+        <input id="sokey" name="SYSTEMONE_API_KEY" type="password" autocomplete="off" spellcheck="false" value="${esc(s.SYSTEMONE_API_KEY)}" placeholder="Not set">
+        <button type="button" class="btn ghost" onclick="const i=document.getElementById('sokey');const show=i.type==='password';i.type=show?'text':'password';this.textContent=show?'Hide':'Show'">Show</button>
       </div></div>
-    <div class="field"><label for="model">JEV_MODEL</label><input id="model" name="JEV_MODEL" value="${esc(s.JEV_MODEL)}"></div>
-    <div class="field"><label for="keys">CLIENT_KEYS<span class="hint">comma separated</span></label>
+    <div class="field"><label for="keys">CLIENT_KEYS<span class="hint">comma separated; any site may call the server, these keys are what grant access</span></label>
       <textarea id="keys" name="CLIENT_KEYS" rows="2">${esc(s.CLIENT_KEYS)}</textarea></div>
-    <div class="field"><label for="origins">ALLOWED_ORIGINS<span class="hint">comma separated</span></label>
-      <textarea id="origins" name="ALLOWED_ORIGINS" rows="2">${esc(s.ALLOWED_ORIGINS)}</textarea></div>
     <div class="actions"><button class="btn">Save</button></div>
   </form></main>`);

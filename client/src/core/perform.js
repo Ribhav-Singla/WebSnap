@@ -1,6 +1,6 @@
 // Performs ONE action chosen by the server. From extension/perform.js.
-// `nodes` comes from the snapshot the action was chosen from. Returns { ok: true } or { ok: false, error }.
-export async function perform(action, nodes) {
+// `nodes` and `sections` come from the snapshot the action was chosen from. Returns { ok: true } or { ok: false, error }.
+export async function perform(action, nodes, sections = []) {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const operation = action.operation;
 
@@ -9,6 +9,20 @@ export async function perform(action, nodes) {
     scrollBy({ top: (operation === "SCROLL_DOWN" ? 0.8 : -0.8) * innerHeight, behavior: "instant" });
     await sleep(100);
     return scrollY === before ? { ok: false, error: "The page did not scroll" } : { ok: true };
+  }
+
+  if (operation === "SCROLL_TO") {
+    const heading = sections[action.target - 1];
+    if (!heading || !heading.isConnected) return { ok: false, error: "The section is no longer on the page" };
+    // A closed <details> around the heading is opened, so the section is actually shown.
+    for (let d = heading.closest("details"); d; d = d.parentElement?.closest("details")) d.open = true;
+    // Leave room above the heading so a sticky header does not cover it.
+    const margin = heading.style.scrollMarginTop;
+    heading.style.scrollMarginTop = `${Math.min(120, innerHeight * 0.15)}px`;
+    heading.scrollIntoView({ block: "start", behavior: "smooth" });
+    await sleep(500);
+    heading.style.scrollMarginTop = margin;
+    return { ok: true };
   }
 
   const node = nodes[action.target - 1];
@@ -43,6 +57,17 @@ export async function perform(action, nodes) {
     } else {
       return { ok: false, error: "The element is not a text field" };
     }
+    return { ok: true };
+  }
+
+  if (operation === "PRESS_ENTER") {
+    node.focus({ preventScroll: true });
+    const key = { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true, composed: true };
+    const proceed = node.dispatchEvent(new KeyboardEvent("keydown", key));
+    node.dispatchEvent(new KeyboardEvent("keypress", key));
+    node.dispatchEvent(new KeyboardEvent("keyup", key));
+    // Script key events do not submit forms by themselves; do what the browser would.
+    if (proceed && node.form && node.tagName !== "TEXTAREA") node.form.requestSubmit();
     return { ok: true };
   }
 

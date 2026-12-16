@@ -48,7 +48,9 @@ dashboard.get("/settings", async (req, res, next) => {
 dashboard.post("/settings", async (req, res, next) => {
   try {
     const values = Object.fromEntries(SETTING_KEYS.map((k) => [k, req.body[k]]));
-    if (!values.OPENROUTER_API_KEY?.trim()) delete values.OPENROUTER_API_KEY; // an emptied field keeps the current key
+    // An emptied secret field keeps the stored value, so the page can be saved without retyping keys.
+    for (const secret of ["SYSTEMONE_API_KEY"])
+      if (!values[secret]?.trim()) delete values[secret];
     await saveSettings(values);
     res.send(settingsPage(await getSettings(), { saved: true }));
   } catch (error) { next(error); }

@@ -3,16 +3,19 @@
 import { db } from "./db.js";
 
 export const SETTING_KEYS = [
-  "OPENROUTER_API_KEY",
-  "JEV_MODEL",
+  "SYSTEMONE_URL",
+  "SYSTEMONE_MODEL",
+  "SYSTEMONE_API_KEY",
   "CLIENT_KEYS",
-  "ALLOWED_ORIGINS",
 ];
+// Settings from the OpenRouter days. Saving the settings page deletes them from MongoDB.
+// ALLOWED_ORIGINS is gone too: every origin is allowed, the client key is the gate.
+const RETIRED_KEYS = ["OPENROUTER_API_KEY", "JEV_MODEL", "SYSTEMONE_PROVIDER", "SYSTEMONE_OPENROUTER_MODEL", "ALLOWED_ORIGINS"];
 const DEFAULTS = {
-  OPENROUTER_API_KEY: "",
-  JEV_MODEL: "typesafe/jev-router",
+  SYSTEMONE_URL: "https://ribhavsingla4-jevspace.hf.space/api/systemone",
+  SYSTEMONE_MODEL: "jevos-v5",
+  SYSTEMONE_API_KEY: "",
   CLIENT_KEYS: "",
-  ALLOWED_ORIGINS: "",
 };
 const CACHE_MS = 30_000;
 const ID = "default";
@@ -46,7 +49,6 @@ export async function getSettings() {
   cache = {
     ...values,
     clientKeys: new Set(list(values.CLIENT_KEYS)),
-    origins: list(values.ALLOWED_ORIGINS),
     updatedAt: doc.updatedAt,
   };
   loadedAt = Date.now();
@@ -67,6 +69,6 @@ export async function saveSettings(values) {
     if (typeof values[key] === "string") update[key] = values[key].trim();
   await (
     await collection()
-  ).updateOne({ _id: ID }, { $set: update }, { upsert: true });
+  ).updateOne({ _id: ID }, { $set: update, $unset: Object.fromEntries(RETIRED_KEYS.map((k) => [k, ""])) }, { upsert: true });
   cache = undefined;
 }

@@ -1,6 +1,7 @@
 // Reads the page as plain JSON. From extension/snapshot.js.
 // Anything inside [data-agent-ignore] (the agent bar itself) is left out.
-// Returns { state, nodes }: nodes[index - 1] is the DOM node of element `index`.
+// Returns { state, nodes, sections }: nodes[index - 1] is the DOM node of element `index`,
+// sections[index - 1] the DOM node of heading `index`.
 export function snapshot() {
   if (!document.body) throw new Error("The page has no body");
 
@@ -173,12 +174,17 @@ export function snapshot() {
     nodes.push(e);
   }
 
-  // Headings give the page outline.
-  const headings = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6,[role=heading]")]
-    .filter((h) => !popup || inPopup(h))
-    .filter(visible)
-    .map((h) => ({ level: Number(h.getAttribute("aria-level") || h.tagName[1]) || null, text: h.innerText.trim().replace(/\s+/g, " ") }))
-    .filter((h) => h.text);
+  // Headings give the page outline, and are the sections the agent can scroll to (SCROLL_TO).
+  // sections[index - 1] is the DOM node of heading `index`.
+  const headings = [];
+  const sections = [];
+  for (const h of document.querySelectorAll("h1,h2,h3,h4,h5,h6,[role=heading]")) {
+    if ((popup && !inPopup(h)) || !visible(h)) continue;
+    const text = h.innerText.trim().replace(/\s+/g, " ");
+    if (!text) continue;
+    headings.push({ index: headings.length + 1, level: Number(h.getAttribute("aria-level") || h.tagName[1]) || null, text: text.slice(0, 200) });
+    sections.push(h);
+  }
 
   // Rendered text, without the agent bar's own text.
   let text = popup ? popupRoots.map((root) => root.innerText).join("\n") : document.body.innerText;
@@ -196,5 +202,5 @@ export function snapshot() {
     elements,
     text,
   };
-  return { state, nodes };
+  return { state, nodes, sections };
 }

@@ -1,4 +1,4 @@
-// npm run seed: copy OPENROUTER_API_KEY, JEV_MODEL, CLIENT_KEYS and ALLOWED_ORIGINS from .env into MongoDB,
+// npm run seed: copy the settings (SYSTEMONE_URL, SYSTEMONE_MODEL, SYSTEMONE_API_KEY, CLIENT_KEYS) from .env into MongoDB,
 // replacing the stored values. Keys missing or empty in .env keep their stored value.
 import { db } from "./db.js";
 import { saveSettings, getSettings, SETTING_KEYS } from "./settings.js";
@@ -12,5 +12,5 @@ if (!Object.keys(values).length) {
 await saveSettings(values);
 const s = await getSettings();
 console.log(`Seeded ${Object.keys(values).join(", ")}.`);
-console.log(`Stored: model ${s.JEV_MODEL}, ${s.clientKeys.size} client key(s), origins ${s.origins.join(", ") || "(none)"}, OpenRouter key ${s.OPENROUTER_API_KEY ? `ends in …${s.OPENROUTER_API_KEY.slice(-4)}` : "not set"}.`);
+console.log(`Stored: System One ${s.SYSTEMONE_URL || "(no URL)"} model ${s.SYSTEMONE_MODEL || "(default)"}, ${s.clientKeys.size} client key(s).`);
 (await db()).client.close();
