@@ -10,9 +10,14 @@ import { loginPage, logsPage, settingsPage } from "./views.js";
 export const dashboard = express.Router();
 dashboard.use(express.urlencoded({ extended: false }));
 
-// The stylesheet is public so the login page can use it.
-const css = path.join(path.dirname(fileURLToPath(import.meta.url)), "dashboard.css");
+// The stylesheet and its fonts are public so the login page can use them.
+const here = path.dirname(fileURLToPath(import.meta.url));
+const css = path.join(here, "dashboard.css");
+const inter = path.join(here, "inter.woff2");
+const mono = path.join(here, "jetbrains-mono.woff2");
 dashboard.get("/dashboard.css", (req, res) => res.type("css").sendFile(css));
+dashboard.get("/inter.woff2", (req, res) => res.sendFile(inter, { maxAge: "30d" }));
+dashboard.get("/jetbrains-mono.woff2", (req, res) => res.sendFile(mono, { maxAge: "30d" }));
 
 dashboard.use((req, res, next) => {
   res.set("Cache-Control", "no-store"); // the settings page holds the key: never cache it
