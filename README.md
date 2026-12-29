@@ -11,7 +11,7 @@ client (AgentBar) → POST server/act {state, goal, history} → OpenRouter
 | --- | --- |
 | [server/](server/) | Node service. Holds the OpenRouter key, checks the client key and origin, returns one action. |
 | [client/](client/) | The React package: `<AgentBar serverUrl apiKey />`. |
-| [example/](example/) | Vite app with a sign-up form to test against. |
+| [example/](example/) | Next.js demo site: try each widget on a small demo app, plus install docs. |
 
 ## Run
 
@@ -21,7 +21,7 @@ npm install && npm start
 
 cd client && npm install && npm run build
 
-cd example && npm install && npm run dev   # http://localhost:5173
+cd example && npm install && npm run dev   # http://localhost:3000
 ```
 
 Try: `Sign up as Asha, asha@example.com, plan Pro, accept the terms and submit`.
@@ -45,7 +45,7 @@ import { AgentBar } from "rivkit";
 A server is deployed at **https://web-snap-omega.vercel.app**. Pass it as `serverUrl` without `/act` (the client adds it).
 
 - Dashboard: https://web-snap-omega.vercel.app/dashboard: set the OpenRouter key, model, client keys and allowed origins.
-- `apiKey` must be one of the server's `CLIENT_KEYS`, and your app's origin (e.g. `http://localhost:5173`) must be in `ALLOWED_ORIGINS`.
+- `apiKey` must be one of the server's `CLIENT_KEYS`, and your app's origin (e.g. `http://localhost:3000`) must be in `ALLOWED_ORIGINS`.
 
 To run your own server instead, add the app's origin to `ALLOWED_ORIGINS` and its key to `CLIENT_KEYS` in `server/.env`, and use its URL (e.g. `http://localhost:8765`).
 

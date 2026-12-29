@@ -1,0 +1,95 @@
+import { CodeBlock } from "../../components/CodeBlock";
+
+export const metadata = {
+  title: "Docs | rivkit",
+  description: "Install rivkit, choose a widget or build your own with useAgent, and see every prop.",
+};
+
+const USAGE = `"use client"; // needed in the Next.js App Router
+
+import { AgentBar } from "rivkit";
+
+export function Assistant() {
+  return (
+    <AgentBar
+      serverUrl="https://your-agent-server.example"
+      apiKey="pk_your_client_key"
+    />
+  );
+}`;
+
+const HOOK = `"use client";
+
+import { useAgent } from "rivkit";
+
+export function FillButton() {
+  const { run, stop, running, status, steps, error } = useAgent({
+    serverUrl: "https://your-agent-server.example",
+    apiKey: "pk_your_client_key",
+  });
+
+  return (
+    // data-agent-ignore hides your own controls from the agent
+    <div data-agent-ignore="">
+      <button onClick={() => (running ? stop() : run("Fill this form with test data"))}>
+        {running ? "Stop" : "Fill with test data"}
+      </button>
+      <p>{error || status} ({steps.length} steps)</p>
+    </div>
+  );
+}`;
+
+const PROPS = [
+  ["serverUrl", "All", "Address of your agent server, without /act."],
+  ["apiKey", "All", "A client key your server accepts. Visitors can see it, so never use a secret key here."],
+  ["maxSteps", "All", "Most steps in one run. Default 25."],
+  ["placeholder", "AgentBar, SearchAgent", "Hint text in the input."],
+  ["lang", "MicAgent", "Speech language, such as en-US or hi-IN. Default en-US."],
+  ["className, style", "All", "Applied to the widget’s outer element."],
+];
+
+export default function Docs() {
+  return (
+    <main className="wrap docs">
+      <div className="docs-intro">
+        <h1>Add it to your app.</h1>
+      </div>
+      <section className="card" id="install">
+        <h2><i>01</i>Install</h2>
+        <p className="lead">
+          You need React 18 or later and a running agent server. The server holds your AI provider key, so it never reaches the browser.
+        </p>
+        <div className="code-grid">
+          <div>
+            <CodeBlock label="Terminal" code="npm install rivkit" />
+            <CodeBlock label="Assistant.jsx" code={USAGE} />
+            <p className="muted">Swap <code>AgentBar</code> for <code>SearchAgent</code> or <code>MicAgent</code> to change the look.</p>
+          </div>
+          <div>
+            <CodeBlock label="Your own interface, with useAgent" code={HOOK} />
+          </div>
+        </div>
+      </section>
+
+      <section className="card" id="props">
+        <h2><i>02</i>Props</h2>
+        <div className="table" tabIndex={0} role="region" aria-label="Props table">
+          <table>
+            <thead><tr><th>Prop</th><th>Widgets</th><th>What it does</th></tr></thead>
+            <tbody>{PROPS.map(([name, widgets, text]) => <tr key={name}><td><code>{name}</code></td><td>{widgets}</td><td>{text}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="card" id="limits">
+        <h2><i>03</i>Good to know</h2>
+        <ul className="notes">
+          <li><strong>Page content leaves the browser.</strong> Page text and field values go to your agent server and its AI provider. Password values are hidden.</li>
+          <li><strong>Hide what it shouldn’t touch.</strong> Add <code>data-agent-ignore</code> to any element to leave it out.</li>
+          <li><strong>A run ends on a full page load.</strong> Moving between pages without a reload is fine if the widget stays mounted, for example in your layout.</li>
+          <li><strong>It can make mistakes.</strong> Keep a confirmation step before payments, deletions and anything else that’s hard to undo.</li>
+        </ul>
+      </section>
+    </main>
+  );
+}

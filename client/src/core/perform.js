@@ -1,3 +1,12 @@
+// React replaces `value` on the inputs it controls and ignores an input event whose text it has already seen
+// being set there. The browser's own setter goes around that, so onChange runs as if the user had typed.
+function setValue(node, text) {
+  const proto = node instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype
+    : node instanceof HTMLInputElement ? HTMLInputElement.prototype : null;
+  if (proto) Object.getOwnPropertyDescriptor(proto, "value").set.call(node, text);
+  else node.value = text; // e.g. a custom element with its own value
+}
+
 // Performs ONE action chosen by the server. From extension/perform.js.
 // `nodes` comes from the snapshot the action was chosen from. Returns { ok: true } or { ok: false, error }.
 export async function perform(action, nodes) {
@@ -37,7 +46,7 @@ export async function perform(action, nodes) {
       document.execCommand("selectAll");
       document.execCommand("insertText", false, action.text);
     } else if ("value" in node) {
-      node.value = action.text;
+      setValue(node, action.text);
       node.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: action.text }));
       node.dispatchEvent(new Event("change", { bubbles: true }));
     } else {
