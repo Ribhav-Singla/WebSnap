@@ -38,6 +38,10 @@ h1 { font-size: 20px; margin: 0 0 4px; }
 .tab:hover { background: var(--bg); color: var(--text); }
 .tab.active { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .topbar form { margin: 0 0 0 auto; }
+.uptime { margin-left: auto; display: flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px;
+  background: var(--ok-bg); color: var(--ok); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.uptime .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.topbar .uptime + form { margin-left: 12px; }
 
 /* Layout */
 main { max-width: 1280px; margin: 0 auto; padding: 28px 24px; }

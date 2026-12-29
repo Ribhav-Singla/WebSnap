@@ -3,7 +3,7 @@ import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readLogs } from "../logging/logs.js";
-import { getSettings, saveSettings, SETTING_KEYS } from "../core/settings.js";
+import { getSettings, saveSettings, refreshSettings, SETTING_KEYS } from "../core/settings.js";
 import { DASHBOARD_USER, DASHBOARD_PASSWORD, checkCredentials, loggedIn, startSession, endSession } from "./auth.js";
 import { loginPage, logsPage, settingsPage } from "./views.js";
 
@@ -50,6 +50,11 @@ dashboard.post("/settings", async (req, res, next) => {
     const values = Object.fromEntries(SETTING_KEYS.map((k) => [k, req.body[k]]));
     if (!values.OPENROUTER_API_KEY?.trim()) delete values.OPENROUTER_API_KEY; // an emptied field keeps the current key
     await saveSettings(values);
-    res.send(settingsPage(await getSettings(), true));
+    res.send(settingsPage(await getSettings(), { saved: true }));
   } catch (error) { next(error); }
+});
+
+// "Apply now": re-read the settings from MongoDB instead of waiting for the cache to expire.
+dashboard.post("/settings/refresh", async (req, res, next) => {
+  try { res.send(settingsPage(await refreshSettings(), { refreshed: true })); } catch (error) { next(error); }
 });

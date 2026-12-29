@@ -10,7 +10,7 @@ export const act = express.Router();
 
 const actCors = cors((req, done) => {
   getSettings().then(
-    (s) => done(null, { origin: s.origins.length ? s.origins : false }),
+    (s) => done(null, { origin: s.origins.includes("*") ? "*" : s.origins.length ? s.origins : false }),
     (error) => done(error),
   );
 });
