@@ -5,6 +5,7 @@ export const SCENES = [
     prompts: [
       "Sign up as Asha, asha@example.com, plan Pro, accept the terms and submit",
       "Fill the form with fake test data for a Team plan, but don't submit it",
+      "Go to the shop and add a wall clock to the cart",
     ],
   },
   {
@@ -13,6 +14,7 @@ export const SCENES = [
     prompts: [
       "Add the cheapest mug and the desk lamp to the cart, then place the order",
       "Show only stationery and add everything under $10 to the cart",
+      "Scroll down the list and add the fountain pen and the clay vase to the cart",
     ],
   },
   {
@@ -21,6 +23,7 @@ export const SCENES = [
     prompts: [
       "Turn off marketing emails, set the language to Hindi and save",
       "Switch to the dark theme, turn on two-step sign-in and save",
+      "Turn every email off, choose the system theme and save",
     ],
   },
 ];
@@ -34,4 +37,12 @@ export const PRODUCTS = [
   { id: "notebook", name: "Dotted notebook", category: "Stationery", price: 8 },
   { id: "pens", name: "Gel pens, set of 5", category: "Stationery", price: 6 },
   { id: "planner", name: "Weekly planner", category: "Stationery", price: 18 },
+  { id: "board", name: "Oak serving board", category: "Kitchen", price: 32 },
+  { id: "grinder", name: "Hand coffee grinder", category: "Kitchen", price: 54 },
+  { id: "candle", name: "Cedar candle", category: "Home", price: 22 },
+  { id: "clock", name: "Wall clock", category: "Home", price: 41 },
+  { id: "vase", name: "Clay vase", category: "Home", price: 27 },
+  { id: "tape", name: "Washi tape", category: "Stationery", price: 5 },
+  { id: "cards", name: "Letterpress cards", category: "Stationery", price: 16 },
+  { id: "fountain", name: "Fountain pen", category: "Stationery", price: 29 },
 ];

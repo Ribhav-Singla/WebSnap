@@ -8,9 +8,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // onStep(step) is called after every step; resolves to the final status.
 export async function runAgent({ goal, serverUrl, apiKey, maxSteps = 25, signal, onStep }) {
   const history = []; // what the server is told has already been done
+  let last; // the element used most recently, so a scroll moves the list it is in
   for (let n = 1; n <= maxSteps; n++) {
     if (signal?.aborted) return "stopped";
-    const { state, nodes } = snapshot();
+    const { state, nodes } = snapshot(last);
 
     const response = await fetch(`${serverUrl.replace(/\/$/, "")}/act`, {
       method: "POST",
@@ -34,7 +35,8 @@ export async function runAgent({ goal, serverUrl, apiKey, maxSteps = 25, signal,
       await sleep(1500);
       step.result = "ok";
     } else {
-      const result = await perform(action, nodes);
+      const result = await perform(action, nodes, last);
+      if (action.target) last = nodes[action.target - 1];
       step.result = result.ok ? "ok" : result.error;
       await sleep(1000); // let the page react
     }

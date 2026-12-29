@@ -1,7 +1,10 @@
+import { activeScrollers, clippedBy } from "./scrollers.js";
+
 // Reads the page as plain JSON. From extension/snapshot.js.
 // Anything inside [data-agent-ignore] (the agent bar itself) is left out.
 // Returns { state, nodes }: nodes[index - 1] is the DOM node of element `index`.
-export function snapshot() {
+// `last` is the element the agent used most recently, if any.
+export function snapshot(last) {
   if (!document.body) throw new Error("The page has no body");
 
   const visible = (e) =>
@@ -143,6 +146,9 @@ export function snapshot() {
     if (e.type === "hidden" || !visible(e)) continue;
     const r = e.getBoundingClientRect();
     if (r.width <= 0 || r.height <= 0) continue;
+    // Scrolled out of a list: acting on it scrolls the list first, so it is as reachable as the list itself.
+    const clip = clippedBy(e);
+    const seen = clip ? clip.getBoundingClientRect() : r;
     const item = {
       index: elements.length + 1,
       role: role(e),
@@ -150,7 +156,7 @@ export function snapshot() {
       label: name(e).slice(0, 300),
       // Page coordinates (independent of scroll) and whether it is on screen right now.
       rect: { x: Math.round(r.x + scrollX), y: Math.round(r.y + scrollY), w: Math.round(r.width), h: Math.round(r.height) },
-      in_viewport: r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth,
+      in_viewport: seen.bottom > 0 && seen.right > 0 && seen.top < innerHeight && seen.left < innerWidth,
     };
     if (e.type === "password") item.value = e.value ? "[hidden]" : "";
     else if ("value" in e && e.tagName !== "BUTTON" && e.tagName !== "LI") item.value = String(e.value);
@@ -168,7 +174,7 @@ export function snapshot() {
       item.options = [...e.options].map((o) => ({ value: o.value, label: o.label, selected: o.selected, disabled: o.disabled }));
     }
     // Something smaller is on top of it right now (sticky bar, open menu, tooltip). Only testable on screen.
-    if (onTop(e) === false) item.covered = true;
+    if (!clip && onTop(e) === false) item.covered = true;
     elements.push(item);
     nodes.push(e);
   }
@@ -184,12 +190,17 @@ export function snapshot() {
   let text = popup ? popupRoots.map((root) => root.innerText).join("\n") : document.body.innerText;
   for (const own of document.querySelectorAll("[data-agent-ignore]")) text = text.replace(own.innerText, "");
 
+  // Count the scroll left inside the active list too, so the server offers scrolling when only the list can move.
+  const boxes = activeScrollers(nodes, last);
+  const inside = boxes.reduce((sum, b) => sum + b.scrollTop, 0);
+  const range = boxes.reduce((sum, b) => sum + b.scrollHeight - b.clientHeight, 0);
+
   const state = {
     url: location.href,
     title: document.title,
     lang: document.documentElement.lang || null,
     viewport: { w: innerWidth, h: innerHeight },
-    scroll: { x: scrollX, y: scrollY, height: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) },
+    scroll: { x: scrollX, y: scrollY + inside, height: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) + range },
     // When a popup is open, headings / elements / text below describe ONLY the popup.
     popup: popup ? { open: true, hidden_behind: hiddenBehindPopup } : { open: false },
     headings,

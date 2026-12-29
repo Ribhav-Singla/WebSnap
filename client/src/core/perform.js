@@ -1,3 +1,5 @@
+import { activeScrollers } from "./scrollers.js";
+
 // React replaces `value` on the inputs it controls and ignores an input event whose text it has already seen
 // being set there. The browser's own setter goes around that, so onChange runs as if the user had typed.
 function setValue(node, text) {
@@ -8,14 +10,22 @@ function setValue(node, text) {
 }
 
 // Performs ONE action chosen by the server. From extension/perform.js.
-// `nodes` comes from the snapshot the action was chosen from. Returns { ok: true } or { ok: false, error }.
-export async function perform(action, nodes) {
+// `nodes` comes from the snapshot the action was chosen from, `last` is the element used before this one. Returns { ok: true } or { ok: false, error }.
+export async function perform(action, nodes, last) {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const operation = action.operation;
 
   if (operation === "SCROLL_DOWN" || operation === "SCROLL_UP") {
+    const amount = operation === "SCROLL_DOWN" ? 0.8 : -0.8;
+    for (const box of activeScrollers(nodes, last)) {
+      const before = box.scrollTop;
+      box.scrollBy({ top: amount * box.clientHeight, behavior: "instant" });
+      if (box.scrollTop === before) continue; // already at its end: try the box around it, then the page
+      await sleep(100);
+      return { ok: true };
+    }
     const before = scrollY;
-    scrollBy({ top: (operation === "SCROLL_DOWN" ? 0.8 : -0.8) * innerHeight, behavior: "instant" });
+    scrollBy({ top: amount * innerHeight, behavior: "instant" });
     await sleep(100);
     return scrollY === before ? { ok: false, error: "The page did not scroll" } : { ok: true };
   }

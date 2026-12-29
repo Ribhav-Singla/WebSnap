@@ -75,7 +75,7 @@ function Shop() {
   const remove = (id) => setCart(({ [id]: _, ...rest }) => rest);
 
   return (
-    <div>
+    <div className="shop">
       <h3>Shop</h3>
       <div className="filters">
         <label>Search products<input type="search" autoComplete="off" value={query} onChange={(e) => setQuery(e.target.value)} /></label>

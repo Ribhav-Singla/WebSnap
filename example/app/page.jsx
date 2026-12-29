@@ -1,30 +1,67 @@
 import Link from "next/link";
-import { HeroArt } from "../components/HeroArt";
+import { CopyCommand } from "../components/CopyCommand";
+import { HeroDemo } from "../components/HeroDemo";
 import { Playground } from "../components/Playground";
 
 export default function Page() {
   return (
-    <main className="wrap">
-      <section className="hero" data-agent-ignore="">
-        <div>
+    <main>
+      <section className="wrap hero" data-agent-ignore="">
+        <div className="hero-copy">
           <h1>Tell the page what you want done.</h1>
           <p>
-            Sign-ups, orders, settings: type or say a request, and the agent clicks, types and picks options on the
-            page for you. Add it to any React app with one component.
+            Your users type or say a request, and the agent clicks, types and picks options on the page for them.
+            Add it to any React app with one component.
           </p>
+          <div className="actions">
+            <a className="btn" href="#try">Try it live</a>
+            <CopyCommand command="npm install rivkit" />
+          </div>
         </div>
-        <HeroArt />
+        <HeroDemo />
       </section>
 
-      <Playground />
+      <section className="wrap" id="try">
+        <div className="intro" data-agent-ignore="">
+          <h2>Now try the real one</h2>
+          <p>This is a working agent on a small demo app. Pick an example, press Run and watch it fill in the form.</p>
+        </div>
+        <Playground />
+      </section>
 
-      <section className="card how" data-agent-ignore="">
-        <div className="card-head"><h2><i>03</i>How it works</h2><Link className="meta" href="/docs">Read the docs</Link></div>
+      <section className="wrap how" data-agent-ignore="">
+        <div className="intro"><h2>One step at a time</h2></div>
         <ol>
-          <li><h3>Read</h3><p>The widget lists the buttons, links and fields on the current page, along with its text.</p></li>
-          <li><h3>Choose</h3><p>Your agent server asks an AI model for the one next action, and checks that it’s possible on this page.</p></li>
-          <li><h3>Act</h3><p>The widget performs that action and reads the page again, until the request is done or it gets stuck.</p></li>
+          <li>
+            <div className="mini read" aria-hidden="true">
+              {["Name", "Email", "Create account"].map((t, i) => <p key={t}><b>{i + 1}</b>{t}</p>)}
+            </div>
+            <h3>It reads the page</h3>
+            <p>The widget lists the buttons, links and fields on the current page, along with its text.</p>
+          </li>
+          <li>
+            <div className="mini pick" aria-hidden="true">
+              {["Click", "Type text", "Select"].map((t) => <p key={t}>{t}</p>)}
+            </div>
+            <h3>It picks one action</h3>
+            <p>Your agent server asks an AI model what to do next, and checks that it’s possible on this page.</p>
+          </li>
+          <li>
+            <div className="mini act" aria-hidden="true"><p>Create account</p><i /></div>
+            <h3>It acts, then looks again</h3>
+            <p>The widget performs the action and re-reads the page, until the request is done or it gets stuck.</p>
+          </li>
         </ol>
+      </section>
+
+      <section className="closing" data-agent-ignore="">
+        <div className="wrap">
+          <h2>Give your app a pair of hands.</h2>
+          <div className="actions">
+            <CopyCommand command="npm install rivkit" />
+            <Link className="btn" href="/docs">Read the docs</Link>
+          </div>
+        </div>
       </section>
     </main>
   );
