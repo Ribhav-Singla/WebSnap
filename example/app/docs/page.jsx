@@ -1,4 +1,5 @@
 import { CodeBlock } from "../../components/CodeBlock";
+import { API_KEY, SERVER_URL } from "../../lib/config";
 
 export const metadata = {
   title: "Docs | rivkit",
@@ -12,8 +13,8 @@ import { AgentBar } from "rivkit";
 export function Assistant() {
   return (
     <AgentBar
-      serverUrl="https://your-agent-server.example"
-      apiKey="pk_your_client_key"
+      serverUrl="${SERVER_URL}"
+      apiKey="${API_KEY}"
     />
   );
 }`;
@@ -24,8 +25,8 @@ import { useAgent } from "rivkit";
 
 export function FillButton() {
   const { run, stop, running, status, steps, error } = useAgent({
-    serverUrl: "https://your-agent-server.example",
-    apiKey: "pk_your_client_key",
+    serverUrl: "${SERVER_URL}",
+    apiKey: "${API_KEY}",
   });
 
   return (

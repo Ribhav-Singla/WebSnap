@@ -37,14 +37,14 @@ npm install rivkit
 ```jsx
 import { AgentBar } from "rivkit";
 
-<AgentBar serverUrl="https://web-snap-omega.vercel.app" apiKey="pk_..." />
+<AgentBar serverUrl="https://web-snap-agent.vercel.app" apiKey="pk_dev_change_me" />
 ```
 
 ### Hosted server
 
-A server is deployed at **https://web-snap-omega.vercel.app**. Pass it as `serverUrl` without `/act` (the client adds it).
+A server is deployed at **https://web-snap-agent.vercel.app**. Pass it as `serverUrl` without `/act` (the client adds it).
 
-- Dashboard: https://web-snap-omega.vercel.app/dashboard: set the OpenRouter key, model, client keys and allowed origins.
+- Dashboard: https://web-snap-agent.vercel.app/dashboard: set the OpenRouter key, model, client keys and allowed origins.
 - `apiKey` must be one of the server's `CLIENT_KEYS`, and your app's origin (e.g. `http://localhost:3000`) must be in `ALLOWED_ORIGINS`.
 
 To run your own server instead, add the app's origin to `ALLOWED_ORIGINS` and its key to `CLIENT_KEYS` in `server/.env`, and use its URL (e.g. `http://localhost:8765`).
@@ -64,8 +64,8 @@ Every variant takes `serverUrl`, `apiKey`, `maxSteps`, `className` and `style`. 
 ```jsx
 import { MicAgent, SearchAgent } from "rivkit";
 
-<MicAgent serverUrl="https://web-snap-omega.vercel.app" apiKey="pk_..." />
-<SearchAgent serverUrl="https://web-snap-omega.vercel.app" apiKey="pk_..." />
+<MicAgent serverUrl="https://web-snap-agent.vercel.app" apiKey="pk_dev_change_me" />
+<SearchAgent serverUrl="https://web-snap-agent.vercel.app" apiKey="pk_dev_change_me" />
 ```
 
 **Adding a variant:** create `client/src/variants/YourVariant.jsx`, build it on `useAgent` (and `useClearAfterRun` if the text should clear after a run), put `data-agent-ignore` on its root so the agent does not read it, and export it from `client/src/index.js`.
