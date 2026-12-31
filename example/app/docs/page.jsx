@@ -45,7 +45,7 @@ const PROPS = [
   ["apiKey", "All", "A client key your server accepts. Visitors can see it, so never use a secret key here."],
   ["maxSteps", "All", "Most steps in one run. Default 25."],
   ["placeholder", "AgentBar, SearchAgent", "Hint text in the input."],
-  ["lang", "MicAgent", "Speech language, such as en-US or hi-IN. Default en-US."],
+  ["lang", "MicAgent", "Language you speak and it replies in, such as en-IN or hi-IN. Default en-US."],
   ["className, style", "All", "Applied to the widget’s outer element."],
 ];
 

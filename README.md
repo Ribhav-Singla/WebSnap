@@ -58,7 +58,7 @@ Every variant takes `serverUrl`, `apiKey`, `maxSteps`, `className` and `style`. 
 | Component | What it looks like |
 | --- | --- |
 | `AgentBar` | Input with Run/Stop and a step-by-step log under it. |
-| `MicAgent` | Mic button fixed at the bottom right. Click and speak: the button pulses and your words float above it. When you stop talking the goal is sent. The text disappears 3 s after the run ends. Click again during a run to stop. Extra prop: `lang` (default `en-US`). Needs the Web Speech API (Chrome, Edge, Safari). |
+| `MicAgent` | Mic button fixed at the bottom right. Click and speak: the button pulses and your words float above it. When you stop talking the actions are performed, then it says what it did and asks an open question. The mic stays off until you click again. Click during a run to stop, or while it speaks to interrupt. Extra prop: `lang` (default `en-US`), the language you speak and it replies in, e.g. `hi-IN`. Needs `BAKBAK_API_KEY` on the server, and https or localhost. |
 | `SearchAgent` | Rectangular search bar. Type a goal and press Enter. The text stays while the agent works and disappears 3 s after the run ends. Esc or × stops a run. Extra prop: `placeholder`. |
 
 ```jsx
@@ -128,6 +128,18 @@ const result = await runAgent({
 | `CLIENT_KEYS` | Comma-separated keys the component may send as `apiKey`. Make up your own. |
 | `ALLOWED_ORIGINS` | Comma-separated sites allowed to call the server. |
 | `PORT` | Default `8765`. |
+| `BAKBAK_API_KEY` | [Bakbak](https://docs.litwizlabs.com) key for `MicAgent` speech. Set it in the dashboard. |
+| `BAKBAK_VOICE_ID` | Optional voice, used when it speaks the user's language. Default: the first voice Bakbak lists for that language. |
+
+### Voice
+
+```text
+mic → WebSocket /listen (16 kHz PCM while you talk) → Bakbak → transcript
+    → the usual /act loop; its last action carries "say"
+    → POST /speak → Bakbak → streamed audio
+```
+
+Bakbak transcribes whole clips, so the words shown while you talk come from re-sending the clip so far every 1.5 s. Set `PARTIAL_EVERY_MS` in `server/src/voice/listen.js` higher to make fewer calls.
 
 ## Client structure
 
@@ -145,6 +157,10 @@ client/src/
 │  ├─ MicAgent.jsx       bottom-right mic, speech → goal
 │  ├─ SearchAgent.jsx    rectangular search bar
 │  └─ useClearAfterRun.js  clears the text 3 s after a run ends
+├─ voice/                no React: used by MicAgent
+│  ├─ listen.js          microphone → server, ends on silence
+│  ├─ speak.js           plays the spoken reply
+│  └─ phrases.js         fallback replies in English and Hindi
 └─ core/                 no React
    ├─ runAgent.js        loop: read page → ask server → perform → repeat
    ├─ snapshot.js        reads the page (skips [data-agent-ignore])

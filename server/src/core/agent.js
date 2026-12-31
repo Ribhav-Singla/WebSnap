@@ -29,6 +29,23 @@ details and never a real card, bank or government number. If the goal does not a
 needed value is not in the goal, answer BLOCKED.
 Fields that do not apply to the chosen operation must be null. Reply with the JSON object only.`;
 
+// Added when the goal was spoken.
+const voiceRules = (language) => `
+
+The goal is a speech transcript in ${language}. It may misspell words or write English words, names, emails and
+numbers in another script. When entering a value, write it the way the field expects: names in Latin script unless
+the page itself uses another, emails and numbers in their normal written form ("asha at the rate gmail dot com" is
+asha@gmail.com). This is not inventing information.
+"conversation" holds earlier turns, oldest first. Use it only to understand the current goal, such as an answer to
+a question you asked: then continue the earlier request with that answer. Do not redo requests already completed.
+"say" is spoken aloud to the user. It must be null unless the operation is DONE or BLOCKED. For those, write it in
+${language}, in that language's native script (Hindi in Devanagari, including names and English words), as one or two
+short, friendly sentences:
+- DONE: say what you did, then ask one short open question about what to do next.
+- BLOCKED: say what stopped you and ask for exactly what you need.
+Claim only what "recent_actions" or the page shows really happened. No markdown, lists or element indexes. Never say
+passwords, one-time codes or card, bank or government numbers aloud.`;
+
 export class ActError extends Error {}
 
 // The compact element table the model sees, and the scroll operations that are possible.
@@ -57,7 +74,7 @@ function actionSpace(state) {
   return { table, controls };
 }
 
-async function ask({ state, goal, history, table, operations, model, key, maxText }) {
+async function ask({ state, goal, history, table, operations, language, conversation, model, key, maxText }) {
   const schema = {
     type: "object",
     additionalProperties: false,
@@ -70,6 +87,10 @@ async function ask({ state, goal, history, table, operations, model, key, maxTex
       reason: { type: "string", description: "One short sentence." },
     },
   };
+  if (language) {
+    schema.required.push("say");
+    schema.properties.say = { type: ["string", "null"], description: "Spoken reply, only for DONE or BLOCKED." };
+  }
   const page = {
     goal,
     page: {
@@ -82,6 +103,7 @@ async function ask({ state, goal, history, table, operations, model, key, maxTex
     elements: table,
     recent_actions: history.slice(-12),
     allowed_operations: operations,
+    ...(language && { conversation }),
   };
 
   let response;
@@ -95,7 +117,7 @@ async function ask({ state, goal, history, table, operations, model, key, maxTex
         max_tokens: 2000,
         response_format: { type: "json_schema", json_schema: { name: "action", strict: true, schema } },
         messages: [
-          { role: "system", content: RULES },
+          { role: "system", content: language ? RULES + voiceRules(language) : RULES },
           { role: "user", content: JSON.stringify(page) },
         ],
       }),
@@ -138,18 +160,34 @@ function validate(answer, state, table, operations) {
     }
   }
   action.reason = answer.reason || "";
+  if ((operation === "DONE" || operation === "BLOCKED") && typeof answer.say === "string" && answer.say.trim()) action.say = answer.say.trim().slice(0, 600);
   return action;
 }
 
-export async function nextAction({ state, goal, history = [], model, key, maxText = 20000 }) {
+// "hi-IN" -> "Hindi (India)"; undefined when the goal was not spoken.
+function languageName(voice) {
+  if (!voice) return undefined;
+  try {
+    return new Intl.DisplayNames(["en"], { type: "language" }).of(voice.lang);
+  } catch {
+    throw new ActError("Invalid voice.lang");
+  }
+}
+
+// The last few { user, agent } turns, trimmed.
+const recentTurns = (turns) => (Array.isArray(turns) ? turns : []).slice(-4)
+  .map((t) => ({ user: String(t?.user ?? "").slice(0, 1000), agent: String(t?.agent ?? "").slice(0, 600) }));
+
+export async function nextAction({ state, goal, history = [], voice, conversation, model, key, maxText = 20000 }) {
   if (!Array.isArray(state?.elements) || typeof goal !== "string" || !goal.trim()) {
     throw new ActError("Need a page state with elements, and a goal.");
   }
+  const language = languageName(voice);
   const { table, controls } = actionSpace(state);
   const ops = [...new Set(table.flatMap((r) => r.ops))].sort();
   const operations = [...ops, ...controls, "WAIT", "DONE", "BLOCKED"];
   const started = performance.now();
-  const { answer, result } = await ask({ state, goal, history, table, operations, model, key, maxText });
+  const { answer, result } = await ask({ state, goal, history, table, operations, language, conversation: recentTurns(conversation), model, key, maxText });
   const action = validate(answer, state, table, operations);
   return { ...action, model: result.model || model, latency_ms: Math.round(performance.now() - started) };
 }

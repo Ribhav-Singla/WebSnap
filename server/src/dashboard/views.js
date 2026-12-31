@@ -73,7 +73,7 @@ export function logsPage(logs, { status = "", q = "" }) {
     <td class="nowrap num">${esc(l.ms)} ms</td></tr>`).join("");
   return page("Logs", `${nav("logs")}<main class="wrap">
     <div class="page-head">
-      <div><h1>Logs</h1><div class="muted">Newest ${logs.length} requests to /act</div></div>
+      <div><h1>Logs</h1><div class="muted">Newest ${logs.length} requests</div></div>
       <form class="filters">
         <input name="q" aria-label="Search goals" placeholder="Search goals" value="${esc(q)}">
         <input name="status" aria-label="Status code" placeholder="Status, e.g. 500" value="${esc(status)}">
@@ -85,6 +85,12 @@ export function logsPage(logs, { status = "", q = "" }) {
       <tbody>${rows || '<tr><td class="empty" colspan="8">No logs yet.</td></tr>'}</tbody>
     </table></div></main>`);
 }
+
+const secretField = (id, name, value, hint = "") => `<div class="field"><label for="${id}">${name}${hint && `<span class="hint">${hint}</span>`}</label>
+      <div class="secret">
+        <input id="${id}" name="${name}" type="password" autocomplete="off" spellcheck="false" value="${esc(value)}" placeholder="Not set">
+        <button type="button" class="btn quiet" onclick="const i=document.getElementById('${id}');const show=i.type==='password';i.type=show?'text':'password';this.textContent=show?'Hide':'Show'">Show</button>
+      </div></div>`;
 
 export const settingsPage = (s, { saved = false, refreshed = false } = {}) => page("Settings", `${nav("settings")}<main class="wrap">
   <div class="page-head">
@@ -99,15 +105,14 @@ export const settingsPage = (s, { saved = false, refreshed = false } = {}) => pa
   <form class="card form" method="post" action="/dashboard/settings">
     ${saved ? '<div class="alert ok" role="status">Saved and applied.</div>' : ""}
     ${refreshed ? '<div class="alert ok" role="status">Reloaded from MongoDB. This instance is using the values below.</div>' : ""}
-    <div class="field"><label for="ork">OPENROUTER_API_KEY</label>
-      <div class="secret">
-        <input id="ork" name="OPENROUTER_API_KEY" type="password" autocomplete="off" spellcheck="false" value="${esc(s.OPENROUTER_API_KEY)}" placeholder="Not set">
-        <button type="button" class="btn quiet" onclick="const i=document.getElementById('ork');const show=i.type==='password';i.type=show?'text':'password';this.textContent=show?'Hide':'Show'">Show</button>
-      </div></div>
+    ${secretField("ork", "OPENROUTER_API_KEY", s.OPENROUTER_API_KEY)}
     <div class="field"><label for="model">JEV_MODEL</label><input id="model" name="JEV_MODEL" value="${esc(s.JEV_MODEL)}"></div>
     <div class="field"><label for="keys">CLIENT_KEYS<span class="hint">comma separated</span></label>
       <textarea id="keys" name="CLIENT_KEYS" rows="2">${esc(s.CLIENT_KEYS)}</textarea></div>
     <div class="field"><label for="origins">ALLOWED_ORIGINS<span class="hint">comma separated</span></label>
       <textarea id="origins" name="ALLOWED_ORIGINS" rows="2">${esc(s.ALLOWED_ORIGINS)}</textarea></div>
+    ${secretField("bak", "BAKBAK_API_KEY", s.BAKBAK_API_KEY, "speech for MicAgent")}
+    <div class="field"><label for="voice">BAKBAK_VOICE_ID<span class="hint">optional; used when it speaks the user's language</span></label>
+      <input id="voice" name="BAKBAK_VOICE_ID" value="${esc(s.BAKBAK_VOICE_ID)}" placeholder="First voice for the language"></div>
     <button class="btn">Save</button>
   </form></main>`);

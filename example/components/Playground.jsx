@@ -9,13 +9,14 @@ import { DemoApp } from "./DemoApp";
 const WIDGETS = [
   { id: "bar", name: "AgentBar", hint: "Shows every step the agent takes." },
   { id: "search", name: "SearchAgent", hint: "A compact bar. Press Enter to run, Esc to stop." },
-  { id: "mic", name: "MicAgent", hint: "Click the microphone in the bottom-right corner and speak. Works in Chrome, Edge and Safari." },
+  { id: "mic", name: "MicAgent", hint: "Click the microphone in the bottom-right corner and speak. It does the task, then tells you what it did." },
 ];
 const agent = { serverUrl: SERVER_URL, apiKey: API_KEY, maxSteps: 20 };
 
 export function Playground() {
   const [widget, setWidget] = useState("bar");
   const [scene, setScene] = useState("signup");
+  const [lang, setLang] = useState("en-IN");
   const [round, setRound] = useState(0); // changing it remounts the demo and the widget, which clears both
   const slot = useRef(null);
   const active = WIDGETS.find((w) => w.id === widget);
@@ -52,16 +53,23 @@ export function Playground() {
         <div className="widget" ref={slot} key={`${widget}-${round}`}>
           {widget === "bar" && <AgentBar {...agent} />}
           {widget === "search" && <SearchAgent {...agent} />}
-          {widget === "mic" && <MicAgent {...agent} />}
+          {widget === "mic" && <MicAgent {...agent} key={lang} lang={lang} />}
         </div>
+        {widget === "mic" && (
+          <div className="segmented" role="group" aria-label="Spoken language">
+            {[["en-IN", "English"], ["hi-IN", "हिन्दी"]].map(([code, name]) => (
+              <button key={code} type="button" aria-pressed={lang === code} onClick={() => { stopRun(); setLang(code); }}>{name}</button>
+            ))}
+          </div>
+        )}
         <h3>{widget === "mic" ? "Try saying" : "Try one of these"}</h3>
         <ul className="prompts">
-          {SCENES.find((s) => s.id === scene).prompts.map((p) => (
+          {SCENES.find((s) => s.id === scene)[widget === "mic" && lang === "hi-IN" ? "hindi" : "prompts"].map((p) => (
             <li key={p}>{widget === "mic" ? <q>{p}</q> : <button type="button" onClick={() => fill(p)}>{p}</button>}</li>
           ))}
         </ul>
         <p className="fine">
-          The demo app’s text and field values are sent to an AI model so it can choose each step. Use made-up details.
+          The demo app’s text and field values are sent to an AI model so it can choose each step.{widget === "mic" && " Your recorded speech is sent to a speech service."} Use made-up details.
         </p>
       </div>
       <div className="card stage">

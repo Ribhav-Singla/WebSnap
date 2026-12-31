@@ -1,4 +1,5 @@
-// POST /act { state, goal, history } -> one action.
+// POST /act { state, goal, history, voice?, conversation? } -> one action.
+// voice { lang } marks a spoken goal: the last action then carries "say", a reply to speak in that language.
 // Browsers authenticate with a client key (Authorization: Bearer pk_...). Every call is logged to MongoDB.
 import express from "express";
 import cors from "cors";
@@ -8,17 +9,17 @@ import { writeLog } from "../logging/logs.js";
 
 export const act = express.Router();
 
-const actCors = cors((req, done) => {
+export const clientCors = cors((req, done) => {
   getSettings().then(
     (s) => done(null, { origin: s.origins.includes("*") ? "*" : s.origins.length ? s.origins : false }),
     (error) => done(error),
   );
 });
 
-act.options("/act", actCors);
-act.post("/act", actCors, express.json({ limit: "2mb" }), async (req, res) => {
+act.options("/act", clientCors);
+act.post("/act", clientCors, express.json({ limit: "2mb" }), async (req, res) => {
   const started = Date.now();
-  const { state, goal, history } = req.body || {};
+  const { state, goal, history, voice, conversation } = req.body || {};
   const log = {
     origin: req.get("origin") || null,
     ip: req.ip,
@@ -45,7 +46,7 @@ act.post("/act", actCors, express.json({ limit: "2mb" }), async (req, res) => {
   if (!settings.OPENROUTER_API_KEY) return reply(503, { error: "Server not configured" }, { error: "OPENROUTER_API_KEY is not set" });
 
   try {
-    const action = await nextAction({ state, goal, history, model: settings.JEV_MODEL, key: settings.OPENROUTER_API_KEY });
+    const action = await nextAction({ state, goal, history, voice, conversation, model: settings.JEV_MODEL, key: settings.OPENROUTER_API_KEY });
     console.log(`${action.operation.padEnd(11)} ${action.target ?? ""} ${action.reason}`);
     await reply(200, action, { operation: action.operation, target: action.target ?? null, reason: action.reason });
   } catch (error) {

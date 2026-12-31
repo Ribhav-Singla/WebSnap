@@ -6,7 +6,8 @@ import { perform } from "./perform.js";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // onStep(step) is called after every step; resolves to the final status.
-export async function runAgent({ goal, serverUrl, apiKey, maxSteps = 25, signal, onStep }) {
+// voice { lang } and conversation [{ user, agent }] are for spoken goals: the last step then has "say", a reply to speak.
+export async function runAgent({ goal, serverUrl, apiKey, maxSteps = 25, signal, onStep, voice, conversation }) {
   const history = []; // what the server is told has already been done
   let last; // the element used most recently, so a scroll moves the list it is in
   for (let n = 1; n <= maxSteps; n++) {
@@ -16,7 +17,7 @@ export async function runAgent({ goal, serverUrl, apiKey, maxSteps = 25, signal,
     const response = await fetch(`${serverUrl.replace(/\/$/, "")}/act`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({ state, goal, history }),
+      body: JSON.stringify({ state, goal, history, voice, conversation }),
       signal,
     });
     const action = await response.json();
@@ -28,6 +29,7 @@ export async function runAgent({ goal, serverUrl, apiKey, maxSteps = 25, signal,
     if (action.option) step.text = action.option.label;
 
     if (action.operation === "DONE" || action.operation === "BLOCKED") {
+      if (action.say) step.say = action.say;
       onStep?.(step);
       return action.operation.toLowerCase();
     }

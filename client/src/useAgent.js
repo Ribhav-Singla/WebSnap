@@ -9,23 +9,30 @@ export function useAgent({ serverUrl, apiKey, maxSteps }) {
   const controller = useRef(null);
   const running = status === "running";
 
-  async function run(goal) {
+  // Resolves to { status, say?, error? } when the run ends. voice and conversation: see runAgent.
+  async function run(goal, { voice, conversation } = {}) {
     if (running || !goal.trim()) return;
     controller.current = new AbortController();
     setSteps([]);
     setError("");
     setStatus("running");
+    let say;
     try {
       const final = await runAgent({
-        goal, serverUrl, apiKey, maxSteps,
+        goal, serverUrl, apiKey, maxSteps, voice, conversation,
         signal: controller.current.signal,
-        onStep: (step) => setSteps((s) => [...s, step]),
+        onStep: (step) => { say = step.say; setSteps((s) => [...s, step]); },
       });
       setStatus(final);
+      return { status: final, say };
     } catch (e) {
-      if (controller.current.signal.aborted) return setStatus("stopped");
+      if (controller.current.signal.aborted) {
+        setStatus("stopped");
+        return { status: "stopped" };
+      }
       setError(e.message);
       setStatus("error");
+      return { status: "error", error: e.message };
     }
   }
 

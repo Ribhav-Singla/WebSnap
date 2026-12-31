@@ -7,12 +7,16 @@ export const SETTING_KEYS = [
   "JEV_MODEL",
   "CLIENT_KEYS",
   "ALLOWED_ORIGINS",
+  "BAKBAK_API_KEY",
+  "BAKBAK_VOICE_ID",
 ];
 const DEFAULTS = {
   OPENROUTER_API_KEY: "",
   JEV_MODEL: "typesafe/jev-router",
   CLIENT_KEYS: "",
   ALLOWED_ORIGINS: "",
+  BAKBAK_API_KEY: "",
+  BAKBAK_VOICE_ID: "",
 };
 const CACHE_MS = 30_000;
 const ID = "default";

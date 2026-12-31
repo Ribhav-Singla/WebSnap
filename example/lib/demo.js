@@ -7,6 +7,11 @@ export const SCENES = [
       "Fill the form with fake test data for a Team plan, but don't submit it",
       "Go to the shop and add a wall clock to the cart",
     ],
+    hindi: [
+      "आशा के नाम से साइन अप करो, प्लान प्रो रखो",
+      "फॉर्म में टेस्ट डेटा भर दो, लेकिन सबमिट मत करना",
+      "शॉप में जाकर वॉल क्लॉक कार्ट में डालो",
+    ],
   },
   {
     id: "shop",
@@ -16,6 +21,11 @@ export const SCENES = [
       "Show only stationery and add everything under $10 to the cart",
       "Scroll down the list and add the fountain pen and the clay vase to the cart",
     ],
+    hindi: [
+      "सबसे सस्ता मग और डेस्क लैंप कार्ट में डालो, फिर ऑर्डर कर दो",
+      "सिर्फ स्टेशनरी दिखाओ",
+      "फाउंटेन पेन और क्ले वास कार्ट में डालो",
+    ],
   },
   {
     id: "settings",
@@ -24,6 +34,11 @@ export const SCENES = [
       "Turn off marketing emails, set the language to Hindi and save",
       "Switch to the dark theme, turn on two-step sign-in and save",
       "Turn every email off, choose the system theme and save",
+    ],
+    hindi: [
+      "मार्केटिंग ईमेल बंद करो और सेव कर दो",
+      "डार्क थीम लगाओ और सेव कर दो",
+      "भाषा हिंदी कर दो और सेव करो",
     ],
   },
 ];

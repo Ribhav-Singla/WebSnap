@@ -53,7 +53,7 @@ dashboard.get("/settings", async (req, res, next) => {
 dashboard.post("/settings", async (req, res, next) => {
   try {
     const values = Object.fromEntries(SETTING_KEYS.map((k) => [k, req.body[k]]));
-    if (!values.OPENROUTER_API_KEY?.trim()) delete values.OPENROUTER_API_KEY; // an emptied field keeps the current key
+    for (const k of ["OPENROUTER_API_KEY", "BAKBAK_API_KEY"]) if (!values[k]?.trim()) delete values[k]; // an emptied field keeps the current key
     await saveSettings(values);
     res.send(settingsPage(await getSettings(), { saved: true }));
   } catch (error) { next(error); }
