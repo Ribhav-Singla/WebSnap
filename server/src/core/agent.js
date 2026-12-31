@@ -74,7 +74,7 @@ function actionSpace(state) {
   return { table, controls };
 }
 
-async function ask({ state, goal, history, table, operations, language, conversation, model, key, maxText }) {
+async function ask({ state, goal, history, table, operations, language, conversation, model, key, maxText, onCost }) {
   const schema = {
     type: "object",
     additionalProperties: false,
@@ -128,6 +128,7 @@ async function ask({ state, goal, history, table, operations, language, conversa
   }
   if (!response.ok) throw new ActError(`OpenRouter returned HTTP ${response.status}: ${(await response.text()).slice(0, 500)}`);
   const result = await response.json();
+  onCost?.(result.usage?.cost); // USD, billed even if the answer turns out unusable
   if (!result.choices) throw new ActError(`OpenRouter error: ${JSON.stringify(result.error || result).slice(0, 500)}`);
 
   const content = result.choices[0].message.content || "";
@@ -178,7 +179,7 @@ function languageName(voice) {
 const recentTurns = (turns) => (Array.isArray(turns) ? turns : []).slice(-4)
   .map((t) => ({ user: String(t?.user ?? "").slice(0, 1000), agent: String(t?.agent ?? "").slice(0, 600) }));
 
-export async function nextAction({ state, goal, history = [], voice, conversation, model, key, maxText = 20000 }) {
+export async function nextAction({ state, goal, history = [], voice, conversation, model, key, maxText = 20000, onCost }) {
   if (!Array.isArray(state?.elements) || typeof goal !== "string" || !goal.trim()) {
     throw new ActError("Need a page state with elements, and a goal.");
   }
@@ -187,7 +188,7 @@ export async function nextAction({ state, goal, history = [], voice, conversatio
   const ops = [...new Set(table.flatMap((r) => r.ops))].sort();
   const operations = [...ops, ...controls, "WAIT", "DONE", "BLOCKED"];
   const started = performance.now();
-  const { answer, result } = await ask({ state, goal, history, table, operations, language, conversation: recentTurns(conversation), model, key, maxText });
+  const { answer, result } = await ask({ state, goal, history, table, operations, language, conversation: recentTurns(conversation), model, key, maxText, onCost });
   const action = validate(answer, state, table, operations);
   return { ...action, model: result.model || model, latency_ms: Math.round(performance.now() - started) };
 }

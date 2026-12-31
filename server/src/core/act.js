@@ -6,6 +6,7 @@ import cors from "cors";
 import { nextAction, ActError } from "./agent.js";
 import { getSettings } from "./settings.js";
 import { writeLog } from "../logging/logs.js";
+import { addModelCost, endRun } from "../logging/costs.js";
 
 export const act = express.Router();
 
@@ -45,9 +46,14 @@ act.post("/act", clientCors, express.json({ limit: "2mb" }), async (req, res) =>
   if (!settings.clientKeys.has(key)) return reply(401, { error: "Invalid client key" }, { error: "Invalid client key" });
   if (!settings.OPENROUTER_API_KEY) return reply(503, { error: "Server not configured" }, { error: "OPENROUTER_API_KEY is not set" });
 
+  const caller = `${key} ${req.ip}`;
   try {
-    const action = await nextAction({ state, goal, history, voice, conversation, model: settings.JEV_MODEL, key: settings.OPENROUTER_API_KEY });
+    const action = await nextAction({
+      state, goal, history, voice, conversation, model: settings.JEV_MODEL, key: settings.OPENROUTER_API_KEY,
+      onCost: (cost) => addModelCost({ caller, goal, step: log.step, cost }),
+    });
     console.log(`${action.operation.padEnd(11)} ${action.target ?? ""} ${action.reason}`);
+    if (action.operation === "DONE" || action.operation === "BLOCKED") endRun({ caller, goal, say: action.say });
     await reply(200, action, { operation: action.operation, target: action.target ?? null, reason: action.reason });
   } catch (error) {
     if (!(error instanceof ActError)) console.error(error);
