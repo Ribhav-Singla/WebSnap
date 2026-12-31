@@ -19,6 +19,35 @@ export function Assistant() {
   );
 }`;
 
+const VOICE = `"use client";
+
+import { MicAgent } from "rivkit";
+
+export function VoiceAssistant() {
+  return (
+    <MicAgent
+      serverUrl="${SERVER_URL}"
+      apiKey="${API_KEY}"
+      lang="hi-IN" // speak Hindi, hear Hindi
+    />
+  );
+}`;
+
+const LANGUAGES = [
+  ["en-IN", "English (India)"],
+  ["en-US", "English (US)"],
+  ["hi-IN", "Hindi"],
+  ["as-IN", "Assamese"],
+  ["bn-IN", "Bengali"],
+  ["gu-IN", "Gujarati"],
+  ["kn-IN", "Kannada"],
+  ["ml-IN", "Malayalam"],
+  ["mr-IN", "Marathi"],
+  ["ne-NP", "Nepali"],
+  ["ta-IN", "Tamil"],
+  ["te-IN", "Telugu"],
+];
+
 const HOOK = `"use client";
 
 import { useAgent } from "rivkit";
@@ -82,10 +111,29 @@ export default function Docs() {
         </div>
       </section>
 
+      <section className="card" id="voice">
+        <h2><i>03</i>Voice and languages</h2>
+        <p className="lead">
+          Set <code>lang</code> on <code>MicAgent</code> to the language your visitors speak. It listens and replies in that language. It can’t detect the language by itself.
+        </p>
+        <div className="code-grid">
+          <div>
+            <CodeBlock label="VoiceAssistant.jsx" code={VOICE} />
+            <p className="muted">Your agent server needs a Bakbak key, and your site must use https (localhost also works).</p>
+          </div>
+          <div className="table" tabIndex={0} role="region" aria-label="Languages table">
+            <table>
+              <thead><tr><th>lang</th><th>Language</th></tr></thead>
+              <tbody>{LANGUAGES.map(([code, name]) => <tr key={code}><td><code>{code}</code></td><td>{name}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <section className="card" id="limits">
-        <h2><i>03</i>Good to know</h2>
+        <h2><i>04</i>Good to know</h2>
         <ul className="notes">
-          <li><strong>Page content leaves the browser.</strong> Page text and field values go to your agent server and its AI provider. Password values are hidden.</li>
+          <li><strong>Page content leaves the browser.</strong> Page text and field values go to your agent server and its AI provider. Password values are hidden. MicAgent also sends recorded speech to a speech service.</li>
           <li><strong>Hide what it shouldn’t touch.</strong> Add <code>data-agent-ignore</code> to any element to leave it out.</li>
           <li><strong>A run ends on a full page load.</strong> Moving between pages without a reload is fine if the widget stays mounted, for example in your layout.</li>
           <li><strong>It can make mistakes.</strong> Keep a confirmation step before payments, deletions and anything else that’s hard to undo.</li>

@@ -64,9 +64,11 @@ Every variant takes `serverUrl`, `apiKey`, `maxSteps`, `className` and `style`. 
 ```jsx
 import { MicAgent, SearchAgent } from "rivkit";
 
-<MicAgent serverUrl="https://web-snap-agent.vercel.app" apiKey="pk_dev_change_me" />
+<MicAgent serverUrl="https://web-snap-agent.vercel.app" apiKey="pk_dev_change_me" lang="hi-IN" />
 <SearchAgent serverUrl="https://web-snap-agent.vercel.app" apiKey="pk_dev_change_me" />
 ```
+
+**MicAgent languages:** set `lang` to the language your users speak. It listens and replies in that language, and cannot detect it by itself. Supported: `en-IN` English (India), `en-US` English (US), `hi-IN` Hindi, `as-IN` Assamese, `bn-IN` Bengali, `gu-IN` Gujarati, `kn-IN` Kannada, `ml-IN` Malayalam, `mr-IN` Marathi, `ne-NP` Nepali, `ta-IN` Tamil, `te-IN` Telugu.
 
 **Adding a variant:** create `client/src/variants/YourVariant.jsx`, build it on `useAgent` (and `useClearAfterRun` if the text should clear after a run), put `data-agent-ignore` on its root so the agent does not read it, and export it from `client/src/index.js`.
 
