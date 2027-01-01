@@ -1,7 +1,8 @@
 // Prints what each run costs. OpenRouter reports its cost in USD. Bakbak reports none, so it is worked out
-// from its list price in INR (https://litwizlabs.com/pricing). Bakbak publishes no speech to text price: not counted.
+// from its rates in INR, before 18% GST (the Billing page of https://bakbak.getraya.app, checked 1 Jan 2027).
 // Runs are kept in memory, so on serverless a run spread over several instances shows partial totals.
-const BAKBAK_INR_PER_1K_CHARS = 0.39;
+const SPEECH_INR_PER_1K_CHARS = { standard: 0.39, m1: 0.69 }; // text to speech, by voice model
+const LISTEN_INR_PER_MINUTE = 0.39; // speech to text with the default model, billed per second
 const USD_TO_INR = Number(process.env.USD_TO_INR) || 93.77; // approximate, set USD_TO_INR to change it
 const KEEP_MS = 10 * 60_000;
 
@@ -10,6 +11,16 @@ const replies = new Map(); // caller + reply text -> finished run, waiting to be
 
 const usd = (n) => `$${n.toFixed(6)}`;
 const inr = (n) => `₹${n.toFixed(4)}`;
+
+// What Bakbak charges for speaking this text, in INR. An unknown model counts at the highest rate.
+export const speechInr = (text, model) =>
+  ([...text].length / 1000) * (SPEECH_INR_PER_1K_CHARS[model] ?? Math.max(...Object.values(SPEECH_INR_PER_1K_CHARS)));
+
+// What Bakbak charges for transcribing this many seconds of audio, in INR.
+export const listenInr = (seconds) => (seconds / 60) * LISTEN_INR_PER_MINUTE;
+
+// The cost of one log entry in INR: costUsd from OpenRouter or costInr from Bakbak. undefined when it is not known.
+export const logInr = ({ costUsd, costInr }) => (typeof costUsd === "number" ? costUsd * USD_TO_INR : costInr);
 const id = (...parts) => JSON.stringify(parts);
 
 function forgetOld() {
@@ -41,10 +52,10 @@ export function endRun({ caller, goal, say }) {
 }
 
 // Bakbak spoke this text. Interrupted replies count in full, as the whole text was sent.
-export function addSpeechCost({ caller, text }) {
+export function addSpeechCost({ caller, text, model }) {
   const chars = [...text].length;
-  const speech = (chars / 1000) * BAKBAK_INR_PER_1K_CHARS;
-  console.log(`COST        Bakbak: ${inr(speech)} (${chars} characters)`);
+  const speech = speechInr(text, model);
+  console.log(`COST        Bakbak: ${inr(speech)} (${chars} characters, ${model} voice)`);
   const key = id(caller, text);
   const run = replies.get(key);
   if (!run) return;

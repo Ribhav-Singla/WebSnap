@@ -50,7 +50,10 @@ act.post("/act", clientCors, express.json({ limit: "2mb" }), async (req, res) =>
   try {
     const action = await nextAction({
       state, goal, history, voice, conversation, model: settings.JEV_MODEL, key: settings.OPENROUTER_API_KEY,
-      onCost: (cost) => addModelCost({ caller, goal, step: log.step, cost }),
+      onCost: (cost) => {
+        if (typeof cost === "number") log.costUsd = cost; // logged even if the answer turns out unusable
+        addModelCost({ caller, goal, step: log.step, cost });
+      },
     });
     console.log(`${action.operation.padEnd(11)} ${action.target ?? ""} ${action.reason}`);
     if (action.operation === "DONE" || action.operation === "BLOCKED") endRun({ caller, goal, say: action.say });

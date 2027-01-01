@@ -119,6 +119,7 @@ async function ask({ state, goal, history, table, operations, language, conversa
         model,
         temperature: 0,
         max_tokens: 2000,
+        reasoning: { effort: "none" }, // answer straight away; routers treat it as a hint, and a few models cannot turn it off
         response_format: { type: "json_schema", json_schema: { name: "action", strict: true, schema } },
         messages: [
           { role: "system", content: language ? RULES + voiceRules(language) : RULES },

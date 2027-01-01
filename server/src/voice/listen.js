@@ -5,6 +5,7 @@
 import { WebSocketServer } from "ws";
 import { getSettings } from "../core/settings.js";
 import { writeLog } from "../logging/logs.js";
+import { listenInr } from "../logging/costs.js";
 import { transcribe, VoiceError } from "./bakbak.js";
 import { LANG } from "./speak.js";
 
@@ -20,6 +21,19 @@ export function attachListen(server) {
     const log = { origin: req.headers.origin || null, ip: req.headers["x-forwarded-for"]?.split(",")[0] || req.socket.remoteAddress, operation: "LISTEN" };
     const chunks = [];
     let bytes = 0, session, finished = false, partialBusy = false, partialBytes = 0;
+    let billedSeconds = 0, requests = 0; // what Bakbak was sent: every partial sends the clip from the start again
+
+    function transcribeClip(options) {
+      const pcm = Buffer.concat(chunks);
+      billedSeconds += Math.ceil(pcm.length / (SAMPLE_RATE * 2)); // billed per second; counted when sent, so a failed request counts too
+      requests++;
+      return transcribe({ ...options, pcm });
+    }
+    function record(status, error) {
+      const cost = requests && { costInr: listenInr(billedSeconds), audioSeconds: billedSeconds, requests };
+      if (cost) console.log(`COST        Bakbak listening: ₹${cost.costInr.toFixed(4)} (${billedSeconds} s of audio in ${requests} requests)`);
+      writeLog({ ...log, status, ms: Date.now() - started, ...cost, ...(error && { error }) });
+    }
 
     const timeout = setTimeout(() => ws.terminate(), MAX_CONNECTION_MS);
     const send = (message) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(message));
@@ -29,7 +43,7 @@ export function attachListen(server) {
       send(message);
       ws.close();
       console.log(`WS /listen  ${message.error ? `failed: ${message.error}` : "transcribed"} (${Date.now() - started} ms)`);
-      writeLog({ ...log, status, ms: Date.now() - started, ...(message.error && { error: message.error }) });
+      record(status, message.error);
     }
     function fail(error) {
       if (!(error instanceof VoiceError)) console.error(error);
@@ -53,7 +67,7 @@ export function attachListen(server) {
       partialBusy = true;
       partialBytes = bytes;
       try {
-        const text = await transcribe({ ...(await session), pcm: Buffer.concat(chunks) });
+        const text = await transcribeClip(await session);
         if (!finished && text) send({ type: "partial", text });
       } catch { /* only a preview: the final transcript reports errors */ }
       partialBusy = false;
@@ -77,7 +91,7 @@ export function attachListen(server) {
         } else if (message?.type === "end" && session) {
           clearInterval(partials);
           const options = await session;
-          const text = bytes ? await transcribe({ ...options, pcm: Buffer.concat(chunks) }) : "";
+          const text = bytes ? await transcribeClip(options) : "";
           finish(200, { type: "final", text });
         }
       } catch (error) { fail(error); }
@@ -85,6 +99,7 @@ export function attachListen(server) {
     ws.on("error", () => {});
     ws.on("close", () => {
       console.log("WS /listen  closed");
+      if (!finished && requests) record(499, "Cancelled, or nothing was said"); // no result, but Bakbak was still used
       finished = true;
       clearInterval(partials);
       clearTimeout(timeout);

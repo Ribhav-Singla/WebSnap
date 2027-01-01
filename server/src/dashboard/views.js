@@ -1,3 +1,5 @@
+import { logInr } from "../logging/costs.js";
+
 // HTML for the dashboard pages. Styles are in dashboard.css. Every value from outside goes through esc().
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -48,6 +50,15 @@ const nav = (active) => {
 </div></header>`;
 };
 
+const rupees = (n) => `₹${n.toFixed(4)}`;
+function costCell(log) {
+  const cost = logInr(log);
+  if (typeof cost !== "number") return '<span title="No cost recorded">–</span>';
+  const source = typeof log.costUsd === "number" ? `OpenRouter: $${log.costUsd.toFixed(6)}`
+    : log.audioSeconds ? `Bakbak, before GST: ${log.audioSeconds} s of audio in ${log.requests} requests` : "Bakbak, before GST";
+  return `<span title="${esc(source)}">${rupees(cost)}</span>`;
+}
+
 const statusClass = (s) => (s >= 500 ? "bad" : s >= 400 ? "warn" : "ok");
 
 export const loginPage = (error = "") => page("Log in", `<div class="login">
@@ -70,10 +81,12 @@ export function logsPage(logs, { status = "", q = "" }) {
     <td class="num">${esc(l.step)}</td>
     <td class="nowrap">${l.operation ? `<span class="op">${esc(l.operation)}</span> ${esc(l.target ?? "")}` : ""}</td>
     <td class="reason${l.error ? " error" : ""}">${esc(l.error || l.reason)}</td>
-    <td class="nowrap num">${esc(l.ms)} ms</td></tr>`).join("");
+    <td class="nowrap num">${esc(l.ms)} ms</td>
+    <td class="nowrap num">${costCell(l)}</td></tr>`).join("");
+  const total = logs.reduce((sum, l) => sum + (logInr(l) ?? 0), 0);
   return page("Logs", `${nav("logs")}<main class="wrap">
     <div class="page-head">
-      <div><h1>Logs</h1><div class="muted">Newest ${logs.length} requests</div></div>
+      <div><h1>Logs</h1><div class="muted">Newest ${logs.length} requests · recorded cost ${rupees(total)}</div></div>
       <form class="filters">
         <input name="q" aria-label="Search goals" placeholder="Search goals" value="${esc(q)}">
         <input name="status" aria-label="Status code" placeholder="Status, e.g. 500" value="${esc(status)}">
@@ -81,8 +94,8 @@ export function logsPage(logs, { status = "", q = "" }) {
       </form>
     </div>
     <div class="card table-wrap"><table>
-      <thead><tr><th>Time</th><th>Status</th><th>Origin</th><th>Goal</th><th>Step</th><th>Action</th><th>Reason / error</th><th>Took</th></tr></thead>
-      <tbody>${rows || '<tr><td class="empty" colspan="8">No logs yet.</td></tr>'}</tbody>
+      <thead><tr><th>Time</th><th>Status</th><th>Origin</th><th>Goal</th><th>Step</th><th>Action</th><th>Reason / error</th><th>Took</th><th>Cost</th></tr></thead>
+      <tbody>${rows || '<tr><td class="empty" colspan="9">No logs yet.</td></tr>'}</tbody>
     </table></div></main>`);
 }
 

@@ -59,9 +59,10 @@ async function pickVoice(lang, key, preferred) {
   return voice;
 }
 
-// Yields 16-bit 24 kHz mono PCM buffers as Bakbak generates them.
-export async function* speak({ text, lang, key, voiceId, signal }) {
+// Yields 16-bit 24 kHz mono PCM buffers as Bakbak generates them. onVoice(voice) gets the chosen voice: its model sets the price.
+export async function* speak({ text, lang, key, voiceId, signal, onVoice }) {
   const voice = await pickVoice(lang, key, voiceId);
+  onVoice?.(voice);
   const response = await call("/v1/text-to-speech/stream", key, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
