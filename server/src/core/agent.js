@@ -20,6 +20,10 @@ Only use an operation an element lists in its "ops", and only offered indexes. D
 is already satisfied (a field that already holds the value, a checkbox already in the requested state).
 "recent_actions" lists what was already performed on earlier page states, oldest first. Continue from there;
 if the same action was already tried and the page did not change, choose something else.
+Do only what the user's goal requires. As soon as the goal is satisfied, choose DONE; do not add optional
+follow-up actions such as showing results or closing a panel unless the user asked for them or they are
+necessary to apply the requested change. Treat a successful recent action and the resulting page state as
+evidence that the goal is complete.
 Never invent personal information, UNLESS the goal explicitly asks for fake, test, dummy, sample or
 placeholder data. When it does, you may fill fields the goal does not give values for (name, email, phone,
 address, PAN, date of birth, and the like) with values that are clearly fake but correctly formatted, so the
