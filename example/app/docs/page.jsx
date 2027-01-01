@@ -1,10 +1,12 @@
 import { CodeBlock } from "../../components/CodeBlock";
 import { API_KEY, SERVER_URL } from "../../lib/config";
+import { pageMetadata } from "../../lib/site";
 
-export const metadata = {
+export const metadata = pageMetadata({
+  path: "/docs",
   title: "Docs | rivkit",
   description: "Install rivkit, choose a widget or build your own with useAgent, and see every prop.",
-};
+});
 
 const USAGE = `"use client"; // needed in the Next.js App Router
 

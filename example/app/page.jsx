@@ -2,10 +2,25 @@ import Link from "next/link";
 import { CopyCommand } from "../components/CopyCommand";
 import { HeroDemo } from "../components/HeroDemo";
 import { Playground } from "../components/Playground";
+import { SITE_NAME, SITE_URL, pageMetadata } from "../lib/site";
+
+const description = "A React component that clicks, types and fills in forms on your page from a plain-language request. Try it live.";
+
+export const metadata = pageMetadata({ title: "rivkit: an AI agent for your React app", description, path: "/" });
+
+// Structured data: tells search engines what the site and the package are.
+const JSON_LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", name: SITE_NAME, url: SITE_URL, description },
+    { "@type": "SoftwareSourceCode", name: SITE_NAME, description, url: SITE_URL, programmingLanguage: "JavaScript", runtimePlatform: "React", sameAs: "https://www.npmjs.com/package/rivkit" },
+  ],
+}).replace(/</g, "\\u003c");
 
 export default function Page() {
   return (
     <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD }} />
       <section className="wrap hero" data-agent-ignore="">
         <div className="hero-copy">
           <h1>Tell the page what you want done.</h1>
