@@ -18,6 +18,19 @@ app.use(act);
 app.use(speak);
 app.use("/dashboard", dashboard);
 
+// A page to check that the server is up. It does not touch MongoDB.
+app.get("/", (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.send(`<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rivkit server</title></head>
+<body style="font-family:system-ui,sans-serif;max-width:32rem;margin:15vh auto;padding:0 1rem">
+<h1>Rivkit server is running</h1>
+<p>Server time: ${new Date().toISOString()}</p>
+<p><a href="/dashboard">Open the dashboard</a></p>
+</body></html>`);
+});
+
 app.use((error, req, res, next) => {
   console.error(error);
   res.status(500).send("Server error");
