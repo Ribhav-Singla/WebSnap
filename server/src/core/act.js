@@ -12,7 +12,8 @@ export const act = express.Router();
 
 export const clientCors = cors((req, done) => {
   getSettings().then(
-    (s) => done(null, { origin: s.origins.includes("*") ? "*" : s.origins.length ? s.origins : false }),
+    // maxAge: browsers remember the preflight for 2 hours (the most Chrome allows), which saves a round trip per call.
+    (s) => done(null, { origin: s.origins.includes("*") ? "*" : s.origins.length ? s.origins : false, maxAge: 7200 }),
     (error) => done(error),
   );
 });

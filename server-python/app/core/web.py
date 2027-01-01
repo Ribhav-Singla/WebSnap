@@ -35,6 +35,7 @@ async def preflight(request: Request) -> Response:
     headers = await cors_headers(request)
     if "Access-Control-Allow-Origin" in headers:
         headers["Access-Control-Allow-Methods"] = "GET,HEAD,PUT,PATCH,POST,DELETE"
+        headers["Access-Control-Max-Age"] = "7200"  # browsers remember this for 2 hours (the most Chrome allows), which saves a round trip per call
         if wanted := request.headers.get("access-control-request-headers"):
             headers["Access-Control-Allow-Headers"] = wanted
             headers["Vary"] = ", ".join(filter(None, [headers.get("Vary"), "Access-Control-Request-Headers"]))
