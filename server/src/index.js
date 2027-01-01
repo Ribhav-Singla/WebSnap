@@ -38,6 +38,8 @@ app.use((error, req, res, next) => {
 
 const server = http.createServer(app);
 attachListen(server);
-server.listen(PORT, () => console.log(`Agent server on http://localhost:${PORT}/act, dashboard on http://localhost:${PORT}/dashboard`));
+// Vercel serves the exported server itself (including WebSocket upgrades), so only listen elsewhere.
+if (!process.env.VERCEL)
+  server.listen(PORT, () => console.log(`Agent server on http://localhost:${PORT}/act, dashboard on http://localhost:${PORT}/dashboard`));
 
-export default server; // Vercel serves this, including WebSocket upgrades
+export default server;
