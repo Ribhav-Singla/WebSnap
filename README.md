@@ -59,6 +59,7 @@ Every variant takes `serverUrl`, `apiKey`, `maxSteps`, `className` and `style`. 
 | --- | --- |
 | `AgentBar` | Input with Run/Stop and a step-by-step log under it. |
 | `MicAgent` | Mic button fixed at the bottom right. Click and speak: the button pulses and your words float above it. When you stop talking the actions are performed, then it says what it did and asks an open question. The mic stays off until you click again. Click during a run to stop, or while it speaks to interrupt. Extra prop: `lang` (default `en-US`), the language you speak and it replies in, e.g. `hi-IN`. Needs `BAKBAK_API_KEY` on the server, and https or localhost. |
+| `AvatarAgent` | `MicAgent` with a small character instead of the mic button; same server needs and `lang` prop. Extra props: `variant` (`human`, the default, or `bear`), `width` and `height` (default `80` and `120`, a number in px or any CSS length). |
 | `SearchAgent` | Rectangular search bar. Type a goal and press Enter. The text stays while the agent works and disappears 3 s after the run ends. Esc or × stops a run. Extra prop: `placeholder`. |
 
 ```jsx

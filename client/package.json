@@ -11,7 +11,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "esbuild src/index.js --bundle --format=esm --jsx=automatic --external:react --outfile=dist/index.js"
+    "build": "esbuild src/index.js --bundle --format=esm --jsx=automatic --external:react --loader:.svg=dataurl --outfile=dist/index.js"
   },
   "peerDependencies": {
     "react": ">=18"
