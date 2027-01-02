@@ -1,4 +1,5 @@
 // Picks the next action for a page state. Ported from act.py.
+import { elementsToon } from "./toon.js";
 
 const URL = "https://openrouter.ai/api/v1/chat/completions";
 const TEXT_ROLES = new Set(["textbox", "searchbox", "spinbutton"]);
@@ -15,6 +16,9 @@ Operations:
 - WAIT: the needed control is absent or disabled, or results are still loading.
 - DONE: every requirement of the goal is visibly satisfied on this page.
 - BLOCKED: no offered operation can make progress.
+
+The page state is JSON, followed by its elements as TOON tables: the header names the columns, then one element
+per row. An empty cell means not set. "options" lists the options of each dropdown by the dropdown's index.
 
 Only use an operation an element lists in its "ops", and only offered indexes. Do not repeat a step that
 is already satisfied (a field that already holds the value, a checkbox already in the requested state).
@@ -104,7 +108,6 @@ async function ask({ state, goal, history, table, operations, language, conversa
       headings: state.headings || [],
       text: (state.text || "").slice(0, maxText),
     },
-    elements: table,
     recent_actions: history.slice(-12),
     allowed_operations: operations,
     ...(language && { conversation }),
@@ -123,7 +126,7 @@ async function ask({ state, goal, history, table, operations, language, conversa
         response_format: { type: "json_schema", json_schema: { name: "action", strict: true, schema } },
         messages: [
           { role: "system", content: language ? RULES + voiceRules(language) : RULES },
-          { role: "user", content: JSON.stringify(page) },
+          { role: "user", content: `${JSON.stringify(page)}\n\n${elementsToon(table)}` },
         ],
       }),
       signal: AbortSignal.timeout(120_000),

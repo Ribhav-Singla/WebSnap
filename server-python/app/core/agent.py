@@ -6,6 +6,7 @@ import time
 import httpx
 
 from app.core.language import language_name
+from app.core.toon import elements_toon
 from app.core.web import http, parse_json
 
 URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -24,6 +25,9 @@ Operations:
 - WAIT: the needed control is absent or disabled, or results are still loading.
 - DONE: every requirement of the goal is visibly satisfied on this page.
 - BLOCKED: no offered operation can make progress.
+
+The page state is JSON, followed by its elements as TOON tables: the header names the columns, then one element
+per row. An empty cell means not set. "options" lists the options of each dropdown by the dropdown's index.
 
 Only use an operation an element lists in its "ops", and only offered indexes. Do not repeat a step that
 is already satisfied (a field that already holds the value, a checkbox already in the requested state).
@@ -133,7 +137,6 @@ async def ask(*, state, goal, history, table, operations, language, conversation
             "headings": state.get("headings") or [],
             "text": (state.get("text") or "")[:max_text],
         },
-        "elements": table,
         "recent_actions": history[-12:],
         "allowed_operations": operations,
     }
@@ -148,7 +151,7 @@ async def ask(*, state, goal, history, table, operations, language, conversation
         "response_format": {"type": "json_schema", "json_schema": {"name": "action", "strict": True, "schema": schema}},
         "messages": [
             {"role": "system", "content": RULES + voice_rules(language) if language else RULES},
-            {"role": "user", "content": _compact(page)},
+            {"role": "user", "content": f"{_compact(page)}\n\n{elements_toon(table)}"},
         ],
     }
     headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json", "X-Title": "web-snap"}
