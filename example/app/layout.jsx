@@ -22,10 +22,6 @@ export default function RootLayout({ children }) {
       <body>
         <Header />
         {children}
-        <footer className="wrap" data-agent-ignore="">
-          <span>rivkit</span>
-          <a href="https://www.npmjs.com/package/rivkit">View on npm</a>
-        </footer>
       </body>
     </html>
   );

@@ -122,6 +122,7 @@ a.btn { display: inline-flex; align-items: center; min-height: 46px; text-decora
 .controls, .demo-panel, .products, .cart ul { scrollbar-width: thin; scrollbar-color: var(--field) transparent; }
 .controls h3 { padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 600; }
 .segmented, .demo-tabs { display: flex; gap: 3px; padding: 3px; border-radius: 9px; background: var(--soft); }
+.segmented { flex-wrap: wrap; }
 .segmented button, .demo-tabs button { flex: 1; padding: 7px 8px; border: 1px solid transparent; border-radius: 7px; background: none; font-size: 13px; font-weight: 500; color: var(--muted); }
 .segmented button[aria-pressed="true"], .demo-tabs button[aria-selected="true"] { background: var(--card); border-color: var(--line); color: var(--ink); }
 /* The widgets style themselves inline. Only the Run button is recoloured, to match this site. */
@@ -220,7 +221,6 @@ th, td { padding: 11px 16px 11px 0; text-align: left; vertical-align: top; }
 th { font-size: 12px; font-weight: 500; color: var(--muted); }
 td { border-top: 1px solid var(--line); }
 .notes { display: grid; gap: 12px; margin-top: 14px; max-width: 78ch; }
-footer { display: flex; justify-content: space-between; padding: 28px 0 90px; color: var(--muted); font-size: 13px; }
 
 @media (max-width: 860px) {
   .hero, .playground, .code-grid { grid-template-columns: minmax(0, 1fr); }
