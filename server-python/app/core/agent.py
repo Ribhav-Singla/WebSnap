@@ -47,6 +47,12 @@ needed value is not in the goal, answer BLOCKED.
 Fields that do not apply to the chosen operation must be null. Reply with the JSON object only."""
 
 
+# The voice reads the reply aloud, so other languages need their own script throughout. Naming a script for English
+# (or Hindi as an example) makes the model answer in Hindi.
+def script_rule(language):
+    return "" if "English" in language else ", in its native script, including names and English words"
+
+
 # Added when the goal was spoken.
 def voice_rules(language):
     return f"""
@@ -58,7 +64,7 @@ asha@gmail.com). This is not inventing information.
 "conversation" holds earlier turns, oldest first. Use it only to understand the current goal, such as an answer to
 a question you asked: then continue the earlier request with that answer. Do not redo requests already completed.
 "say" is spoken aloud to the user. It must be null unless the operation is DONE or BLOCKED. For those, write it in
-{language}, in that language's native script (Hindi in Devanagari, including names and English words), as one or two
+{language}{script_rule(language)}, whatever language the page or the earlier turns use, as one or two
 short, friendly sentences:
 - DONE: say what you did, then ask one short open question about what to do next.
 - BLOCKED: say what stopped you and ask for exactly what you need.
